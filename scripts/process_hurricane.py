@@ -1,8 +1,10 @@
+import os
 import pandas as pd
 
-input_file = "ibtracs.ALL.list.v04r01.csv"
-output_file = "ibtracs_global_1945_present_daily.csv"
+input_file = "data/raw/hurricane_data_raw.csv"
+output_file = "data/processed/hurricane_data_processed.csv"
 
+os.makedirs(os.path.dirname(output_file), exist_ok=True)
 df = pd.read_csv(
     input_file,
     low_memory=False,
