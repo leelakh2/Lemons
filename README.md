@@ -39,21 +39,25 @@ While our results do not provide enough evidence to determine whether weather pa
 
 ### Shark Attack Dataset
 
-The shark attack dataset contains historical records of shark attacks around the world. It includes information such as the date of the attack, country, state, location, activity, injuries sustained, and whether the attack was fatal. Other available attributes include the age and gender of the individual and the species of shark involved.
+The shark attack dataset, Global Shark Attack File incident log (GSAF5.xls), contains historical records of shark attacks around the world. The dataset is the primary source for our project because it provides the information needed to measure the frequency and severity of shark attacks. We narrowed the dataset to records from the United States, Australia, and South Africa from 1945 onward.
 
-The dataset is the primary source for our project because it provides the information needed to measure the frequency and severity of shark attacks. We narrowed the dataset to records from the United States, Australia, and South Africa from 1945 onward.
+The final dataset has 4,728 records and 40 columns: 2,593 from the United States, 1,536 from Australia, and 599 from South Africa. Of these, 3,789 are dated 1945 or later. The file still keeps the older and undated records, so we filter by year when analyzing the 1945 onward period. The 40 columns are 16 from the original file, 9 added by matching each location to coordinates and a nearest city, and 15 added by joining the temperature and storm data. 
 
-<!-- Add final record count, column descriptions, data source, file links, and data dictionary. -->
+For shark attacks, the date, year, and time shows when the incident happened. The type shows the class of incidents as Unprovoked (3,547 records) or Provoked (443), with the incident location documented as country, state, location, and location with the state. The columns for activity, injury, and if the attack was fatal are also listed with 624 records marked as fatal. Details about the person's name, sex, and age, as well as the shark's species and size are also listed as individual columns. Geomatching was used to pinpoint each attack, so there are columns for the matched place, latitude, longitude, Geosource, and Geoconfidence for the match reliability. Based on Wikidata reconciliation, there is also the closest city or town to the attack location and its Wikidata identifier. 
+
+After integration with the other two datasets, new columns were added like standardized date. From the temperature dataset, monthly temperature from the nearest station within 100 km, which was 3,454 records, were integrated. The integration added columns for temperature station ID, temperature station distance (km), month temperature (C), temperature anomaly (C), and temperature baseline years. The hurricane data, pulled from storms within 500 km and 7 days of the incident and found for 203 of 3,399 records checked, added columns for storm nearby, storm count, nearest storm ID, nearest storm name, storm distance (km), storm days from attack, storm wind (kt), and storm category.
+
+<!-- Add data dictionary. -->
 
 ### Temperature Dataset
 
-The second dataset is NOAA's Global Historical Climatology Network - Monthly (GHCN-M) dataset. It contains monthly average temperatures recorded at weather stations around the world.
+The second dataset is NOAA's Global Historical Climatology Network - Monthly (GHCN-M) dataset. It contains monthly average temperatures recorded at weather stations around the world. We filtered the data to include records from 1945 onward and stations within the three countries selected for our project.
 
-The dataset includes station IDs, latitude, longitude, year, and monthly average temperatures in degrees Celsius. We filtered the data to include records from 1945 onward and stations within the three countries selected for our project.
+This dataset allows us to compare temperature patterns with shark attack records using geographic location and time. The final dataset has 558,396 rows and 17 columns, with one row per station per year, covering 13,288 stations from January 1945 to September 2026. United States stations supply 499,717 rows, Australian stations 51,280, and South African stations 7,399. About 9.0% of monthly values are missing.
 
-This dataset allows us to compare temperature patterns with shark attack records using geographic location and time.
+Within this dataset, there is a column for station ID to specify which of the three countries, nearest city to the station, latitude and longitude to match to the other datasets, calendar year, and twelve months of average monthly temperature in degrees Celsius, which is used in integration with the other datasets. 
 
-<!-- Add final dataset dimensions, file links, and documentation. -->
+<!-- Add file links, and documentation. -->
 
 ### Tropical Cyclone Dataset
 
@@ -61,18 +65,43 @@ The third dataset is NOAA's International Best Track Archive for Climate Steward
 
 We filtered the dataset to include records from 1945 onward and observations associated with the main track of each storm. This dataset allows us to explore whether tropical cyclone activity and storm intensity are associated with changes in shark attack frequency or severity.
 
-<!-- Add final record count, unique storm count, file links, and documentation. -->
+The final dataset has 45,157 track points and 11 columns, covering 3,938 unique storms from January 13, 1945 to January 2, 2026. Every point in our file is over land (distance to land is 0), so offshore storm positions are not included. There are also no points for January to April 2025. Wind speed is blank in 48.6% of rows and storm name in 35.7%.
+
+The columns include the unique storm identification, storm season, date and time of the observation in ISO time, ocean basin code, latitude and longitude of the storm position, wind speed in knots, Saffir-Simpson intensity code and its label, and the distance of the storm to land in kilometers.
+
+<!-- Add file links, and documentation. -->
 
 ### Data Integration
 
-The three datasets are connected through geographic location and time. Because the datasets record location information differently, we used Wikidata city identifiers to help standardize geographic information.
+The three datasets are connected through geographic location and time. Because the datasets record location information differently, we used Wikidata city identifiers to help standardize place names.
 
-<!-- Describe the final integration method, linkage keys, join types, temporal matching, integration results, and relevant scripts. -->
+To prepare the shark data, we geocoded free text locations with OpenStreetMap's Nominatim service which gave coordinates for 4,533 of 4,728 records. Using GeoNames, we found the nearest city or town to each point and matched it to a Wikidata identifier in OpenRefine. We also converted the many date formates into a standard date and recorded whetehr it was exact to the day, month, or year.
+
+The datasets don't share an ID, so we built keys from the place and time that were recorded in each dataset. For temperature, each attack is matched to the nearest station within 100 km that has a reading for the same month and year. For cyclones, each attack is matched to storm track points within 500 km and within 7 days of the attack date. Distances are great-circle distances that were calculated from the coordinates. The Wikidata identifiers describe the location but were not used as the join key.
+
+We used left joins onto the shark data, so every attack record is kept and unmatched fields are left blank. Each attack gets at most one temperature station. Since several storms can fall within one window, we record the number of storms and the details of the closest one. 
+
+Temperature was matched by month. We also calculated a temperature anomaly, which was the difference from that station's average for the same calendar month where at least 10 years of data exists. Storms are matched by day. A blank storm field means that it could not be checked, while "N" means that no storm was found. 
+
+To analyze frequency, we also combined the data by country, state or province, year, and month. This table has 39,200 rows that represent 40 regions from January 1945 to August 2026, including months where there was no attack. 
+
+Temperature was attached to 3,454 records which is 73.1% of all records. Storms could be checked for 3,399 records, and 203 had a storm nearby. The region-month table counts 3,606 shark attacks. 
+
+Relevant scripts include get_gsaf.py to retrieve the shark attack file, shark_city_matching.py to geocode and identify nearest city and Wikidata identifier, and shark_weather_integration.py to join the three datasets and build the region-month table. 
 
 ### Ethical and Legal Constraints
 
-<!-- Discuss dataset licenses, redistribution permissions, personal information in shark attack records, and limitations associated with using historical observational data. -->
+The Global Shark Attack File's website domain has expired since beginning this project and downloading the updated dataset. We could not confirm its license or redistribution terms from the original source, and its availability did not mean that it was free to republish. For our analysis, we used a previously saved copy and archived versions on the Internet Archive will differ. The file can no longer be checked or updated at its original address, which limits reproducibility. For reproducibility, an outdated version of the file that was findable on the Internet Archive has been used as a substitute but does not include all of the data that is examined in our analysis. 
 
+The temperature data is attributed to NOAA's GHCN-Monthly, but our copy came from a less official source. We cannot guarantee that it is complete, current, or unaltered. It includes a city label that is sometimes wrong, and at least one station has physically impossible readings. It should be checked against NOAA's official release being being redistributed. 
+
+The cyclone data, IBTrACS, is published by NOAA and is openly available. Our copy contains only over-land positions and is missing January to April 2025 so it should not be presented as the full archive. 
+
+OpenStreetMap is under the Open Database License, which requires attribution and can required shared derived databases to use the same license. Wikidata is under public domain, and GeoNames requires attribution. 
+
+Shark attack records include the names, ages, sex, injuries, and deaths of attack victims. Even when drawn from public reports, this is sensitive and some people involved could be minors or have living relatives. Names were not focused on in our analysis and the names could be removed before sharing the data for privacy concerns.  
+
+Reporting has varied across time and countries, so some of the shark attacks in older or remote incidents may be underrepresented or include missing data. Attack counts also depend on population, tourism, and time spent in the water. Temperature is a monthly land-station average, not the water temperature at the time of the attack. Our results can show associations but not causes, and should not be used on their own to judge beach safety. 
 
 ## Data Quality
 
@@ -86,19 +115,21 @@ The temperature and tropical cyclone datasets also rely on geographic coordinate
 
 ### Completeness
 
-The initial shark attack CSV contained 185 columns, 170 of which were completely empty. These unnecessary columns were identified during the data quality assessment.
+The initial shark attack CSV contained 185 columns, 170 of which were completely empty. These unnecessary columns were identified during the data quality assessment. We removed records outside the United States, Australia, and South Africa which reduced the data from 7,117 records to 4,728. Within these, Date and Year are always filled but some of the attributes about the attack including time, species of shark, and age of the person are missing. This did not have a large influence in our analysis because we did not focus on shark species or victim identification. 
 
-The temperature dataset contains missing monthly temperature values for some weather stations and years. We decided to leave these values blank rather than introduce estimated temperatures.
+The temperature dataset contains missing monthly temperature values for some weather stations and years. We decided to leave these values blank rather than introduce estimated temperatures. About 9% of the 6,700,752 monthly values are missing, and 69.9% of the station-years have all twelve months recorded. 
 
-The tropical cyclone dataset also contains missing values for storm names and wind speeds. These values were retained as missing rather than replaced with assumptions.
+The tropical cyclone dataset also contains missing values for storm names and wind speeds. These values were retained as missing rather than replaced with assumptions. Wind speed is blank in 48.6% of the 45,157 rows, and the storm category is "Unknown" in 48.3% of the rows. The data also has no observations for January to April 2025.
 
-<!-- Add final missing-value statistics and explain how incomplete records were handled. -->
+We did not estimate or fill in any missing measurements. Records with incomplete information were kept in the shark dataset, and any weather field that could not be determined was left blank. Attacks without coordinates or a usable month could not be matched to temperature. Of the 3,536 records available to match temperature, 3,454 were matched. The region-month table leaves out 199 attacks since 1945 that lacked a month or a usable region. 
 
 ### Timeliness
 
 All three datasets contain historical information, and our project focuses on records from 1945 onward. Because the datasets were collected over an extended period, the availability and completeness of records may differ across years.
 
-<!-- Discuss dataset update frequencies, acquisition dates, temporal coverage, and differences between older and newer records. -->
+The shark attack data has historical records from 1945-2026 with no clear update schedule because it depends on when a shark attack occurs and is recorded. The file was acquired on September 1, 2026. The temperature dataset has records from January 1945 to September 2026. It updates monthly and was acquired in September of 2026. Tropical cyclone data is recorded from January 13, 1945 to January 2, 2026 and updated at least twice a week. This data was acquired in September 2026. 
+
+The number of temperature stations reporting rose from 4,318 in 1945 to 7,884 in 2000. Temperature matching was weaker for older attacks, so records from the 2020s had a higher match rate than from the 1940s. Recent records can also be incomplete. The shark data has 30 attacks in 2024, 46 in 2025, and 36 in 2026 compared with 70 or more a year from 2019 to 2023. The cyclone data has no observations for January to April 2025, and 2025 has much fewer observations than earlier years. 
 
 ### Consistency
 
@@ -108,8 +139,7 @@ We also encountered differences in country codes within the temperature dataset,
 
 Another inconsistency was the use of NA to represent the North Atlantic basin in the tropical cyclone dataset. Some software interpreted this value as missing data, which required an adjustment to the processing script.
 
-<!-- Add final quality assessment results and links. Ensure the full Data Quality section is 500-1000 words. -->
-
+The shark data was the least consistent since it came from free text. Australian states appear under 22 spellings, and 15 records had dates that disagreed with the year. We added standardized date and coordinate columns and left the original text unchanged. The state named in a record agreed with its coordinates in 98.9% of 4,435 comparable records. The cyclone data was highly consistent, with standard timestamps and no repeated storm and time pairs. The temperature data had no repeated station and year pairs. After integration, all 39,200 region-month keys were unique. 
 
 ## Data Cleaning
 
@@ -284,6 +314,9 @@ The scripts require pandas, NumPy, and Matplotlib and are designed to run sequen
 
 ## References
 
+- The Global Shark Attack File was found at https://www.sharkattackfile.net/incidentlog.htm. Since the beginning of this project, the domain has expired and the original dataset is not active. The original dataset was downloaded and is available within the repo. The script pulls an outdated public version of the shark attack data. 
+
+  
 ### Datasets
 
 - Global Shark Attack File (GSAF).
