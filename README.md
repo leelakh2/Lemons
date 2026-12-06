@@ -1,18 +1,11 @@
-#Lemons
-Team member joined: Kaylee 
-
-Team member joined: Catie, Jiya, and Leela also!
-
-
-
 # The Relationship Between Weather Patterns and Shark Attacks
 
 ## Contributors
 
 - Leela Harpalani
 - Kaylee Cheu
-- Catie Schultz
 - Jiya Soni
+- Catie Schultz
 
 ## Summary
 
@@ -36,8 +29,11 @@ This change allowed us to focus more on data quality, cleaning, and integration 
 
 ### Summary of Findings
 
-<!-- Complete after final analysis. Summarize the integration process, major numerical findings, and conclusions. Expand the Summary section to 500-600 words. -->
+Our analysis showed that there was not a strong or consistent relationship between temperature, tropical cyclone activity, and recorded shark incidents across the three countries. The regional analysis included 19,200 monthly observations across 20 geographic regions, with 113 recorded shark incidents between 1945 and 2024. Although there were differences in the number of incidents across countries and months, the correlations between temperature and shark incident frequency were relatively close to zero. Storm activity and wind speed also did not show a consistent relationship with the number of incidents.
 
+One of the biggest limitations of our analysis was the availability of geographic information needed to integrate the datasets. Of the 243 individual shark incident records, only 37 could be matched with temperature measurements. Additionally, none of the 38 records that could be checked for nearby storms had a qualifying storm match.
+
+While our results do not provide enough evidence to determine whether weather patterns influence shark behavior, they highlight how differences in data quality, completeness, and geographic coverage can affect the conclusions drawn from an analysis.
 
 ## Data Profile
 
@@ -148,29 +144,55 @@ The processing script was updated to ensure that NA, which represents the North 
 
 ### Analysis Methodology
 
-<!-- Explain how the integrated dataset was analyzed, including grouping variables, calculations, and statistical methods. Link the analysis and visualization scripts. -->
+We conducted our analysis using the [regional monthly dataset](results/region_month_frequency.csv) and the [individual integrated shark attack dataset](results/shark_attacks_integrated.csv). The regional dataset connects the three original datasets using country, state or province, year, and month. We focused on 1945 through 2024 because the available data for 2025 does not cover the entire year.
 
-### Shark Attack Trends Over Time
+We used Python and pandas to calculate descriptive statistics, compare incident frequencies, and calculate Pearson correlation coefficients. We also used Matplotlib to visualize our results. The code used for these steps can be found in our [analysis script](scripts/analyze_weather.py) and [visualization script](scripts/visualize_weather.py).
 
-Our preliminary analysis of the shark attack dataset showed an increase in recorded attacks across the three selected countries between the 1990s and the 2000s. The number of recorded attacks increased from 45 in 1999 to 75 in 2000.
+The regional incident counts include all eligible incident classifications rather than only provoked and unprovoked attacks. Temperature measurements represent monthly air temperatures from land-based weather stations rather than ocean temperatures. Missing temperature and wind speed measurements were excluded from their respective correlation calculations. These limitations were taken into consideration when interpreting our results.
 
-<!-- Verify these numbers using final data. Add final results and visualization. -->
+### Shark Attack Trends
+
+Our regional analysis included 19,200 region-month observations across 20 geographic regions, containing a total of 113 recorded shark incidents. The United States had the highest number of recorded incidents with 51, followed by South Africa with 40 and Australia with 22.
+
+![Shark incidents by country](results/visualizations/country_counts.png)
+
+We also found differences in monthly incident patterns across the three countries. The United States recorded the most incidents in July, while South Africa recorded the most in January. Australia had the highest number of incidents in both April and December. These differences could be related to seasonal weather patterns and differences in human activity.
+
+![Monthly shark incident patterns](results/visualizations/monthly_counts.png)
 
 ### Relationship Between Temperature and Shark Attacks
 
-<!-- Add numerical results, visualization, and interpretation. -->
+We calculated correlations between average monthly temperatures and shark incident frequency for each country. Australia and South Africa both had correlations of approximately 0.050, while the United States had a correlation of 0.044. Temperature anomaly correlations ranged from approximately -0.003 to 0.024.
+
+Since these values were close to zero, we did not find a strong linear relationship between temperature and shark incident frequency.
+
+![Temperature correlations](results/visualizations/temperature_correlations.png)
 
 ### Relationship Between Tropical Cyclones and Shark Attacks
 
-<!-- Add findings related to cyclone frequency and storm intensity, including numerical results and visualizations. -->
+In the United States, the average number of incidents per region-month increased from 0.0040 without recorded storms to 0.0054 with recorded storms. Australia showed a slight decrease from 0.0058 to 0.0050. South Africa only had four region-months with recorded storms, which limited our ability to make a meaningful comparison.
+
+Storm wind speed also showed weak correlations with incident frequency, with values of 0.056 for Australia and -0.031 for the United States.
+
+![Storm activity and shark incidents](results/visualizations/storm_activity.png)
 
 ### Weather Patterns and Shark Attack Severity
 
-<!-- Compare fatal and nonfatal attack proportions under different weather conditions, if supported by the integrated data. -->
+Approximately 17.6% of recorded incidents in the United States, 17.5% in South Africa, and 4.5% in Australia were classified as fatal. These percentages use all recorded incidents as the denominator.
+
+Only 29 provoked or unprovoked attacks had both matched temperature measurements and known fatality outcomes within our selected time period. Additionally, only six incidents occurred during region-months with recorded storms. These small sample sizes made it difficult to determine whether weather conditions were associated with attack severity.
+
+![Fatal incident percentages](results/visualizations/fatality_percentage.png)
 
 ### Interpretation of Results
 
-<!-- Discuss the findings in relation to the research question. Distinguish correlation from causation. The full Findings section should be approximately 500 words. -->
+Overall, we did not find a strong or consistent relationship between weather patterns and shark incidents. However, one of our biggest limitations was the amount of data that could be successfully integrated. Of the 243 individual records, only 37 were matched with temperature data, and none of the 38 records checked for nearby storms had a qualifying match.
+
+These findings do not necessarily mean that weather has no effect on shark behavior. Instead, they show how limitations in data quality and availability can affect our ability to answer a research question.
+
+![Integration coverage](results/visualizations/integration_coverage.png)
+
+Our complete [numerical results](results/analysis/) and [visualizations](results/visualizations/) are available in the repository.
 
 
 ## Future Work
@@ -247,8 +269,18 @@ Rather than automatically filling in missing values, we needed to determine whic
 
 ### Reproducing Analysis and Visualizations
 
-<!-- Explain how to run the analysis and visualization scripts and locate the generated outputs. -->
+After completing the data cleaning and integration steps, the analysis can be reproduced by running the following commands from the root directory of the repository:
 
+```bash
+python scripts/analyze_weather.py
+python scripts/visualize_weather.py
+```
+
+The [analysis script](scripts/analyze_weather.py) reads the integrated regional and individual datasets and calculates descriptive statistics, temperature correlations, storm comparisons, fatality statistics, and integration coverage.
+
+The numerical results are saved in the [results/analysis](results/analysis/) folder. The [visualization script](scripts/visualize_weather.py) uses these results to generate nine visualizations, which are saved in the [results/visualizations](results/visualizations/) folder.
+
+The scripts require pandas, NumPy, and Matplotlib and are designed to run sequentially as part of the project's automated workflow.
 
 ## References
 
