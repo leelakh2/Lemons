@@ -3,14 +3,28 @@
 
 Research question: are changes in weather (storms, temperature) related to changes in shark attack frequency?
 
-Inputs (three OpenRefine projects, read through the local API; standard library only)
-  shark   Shark Attack Data, already carrying `Geo Latitude`/`Geo Longitude` columns
-  hurr    storm track points: SID, SEASON, NAME, ISO_TIME, BASIN, LAT, LON, USA_WIND, USA_SSHS, SSHS_LABEL, DIST2LAND
-  temp    GHCN-monthly style, one row per station-year: STATION_ID, nearest_city, LAT, LON, YEAR, JAN..DEC (deg C)
-  places  places_qid.tsv + tier2/places_qid.tsv (GeoNames populated places with admin1 codes); used only to say
-          which state/province a station or storm point is in
+Run from the repository root (Snakemake does this for you):
+    snakemake -s Snakefile_analyze --cores 1
+or directly:
+    python3 scripts/integrate.py
 
-Scope: only rows whose Country is Usa, Australia or South Africa. All other rows are left blank.
+Inputs (CSV files exported from OpenRefine after applying the saved histories in openrefine/)
+  data/cleaned/shark.csv    Shark Attack Data, already carrying `Geo Latitude`/`Geo Longitude` columns
+  data/cleaned/ibtracs.csv  storm track points: SID, SEASON, NAME, ISO_TIME, BASIN, LAT, LON, USA_WIND, USA_SSHS,
+                            SSHS_LABEL, DIST2LAND
+  data/cleaned/temp.csv     GHCN-monthly style, one row per station-year: STATION_ID, nearest_city, LAT, LON, YEAR,
+                            JAN..DEC (deg C)
+  data/places/places_qid.tsv and data/places/tier2/places_qid.tsv
+                            GeoNames populated places with admin1 codes; used only to say which state/province a
+                            station or storm point is in
+
+Outputs (results/)
+  shark_attacks_integrated.csv   the shark rows for the three countries plus the new weather columns
+  region_month_frequency.csv     one row per state/province per month
+  summary.json                   counts describing what was matched
+
+Scope: only rows whose Country is Usa, Australia or South Africa are integrated and written. All other rows
+(including rows with a blank Country, American Samoa and Us Virgin Islands) are dropped from the output.
 
 Rules
   Event date     parsed from `Date` + `Year`. Precision: day | month | year | reported (a report date, not the
@@ -30,35 +44,20 @@ Rules
                  farther than 100 km from any place are ignored).
 
 KNOWN LIMITATIONS
-  * Check the storm file's DIST2LAND: if every row is 0, it holds only over-land points, so offshore storms are
-    missed. The script prints a warning in that case.
+  * The storm file keeps only points with DIST2LAND <= 500 km (set during OpenRefine cleaning, matching
+    STORM_MAX_KM). Storm points farther offshore are not in the data, but they could not match an attack anyway.
   * Temperatures are monthly air temperatures at land stations, not daily values or sea temperatures.
   * Attack counts also change with population, beach use and reporting. Correlation is not causation.
-
-Row deletion
-  Removes every row of the shark project whose Country is not Usa, Australia or South Africa, including rows
-  with a blank Country and completely empty rows. American Samoa and Us Virgin Islands are separate Country
-  values, so they are removed too. A copy of the data is saved to outputs/ first.
-
-Usage (run in this order to replicate)
-  python3 shark_weather_integration.py build    # read the projects, write outputs/ (changes nothing in OpenRefine)
-  python3 shark_weather_integration.py apply    # add the new columns to the shark project
-  python3 shark_weather_integration.py verify   # re-read the project and compare it with outputs/
-  python3 shark_weather_integration.py delete   # remove the other-country rows
-  python3 shark_weather_integration.py build    # again: row numbers change after deleting
-  python3 shark_weather_integration.py verify   # again
-Changes made in OpenRefine can be undone from its Undo/Redo tab.
-Environment: HOST, SHARK_PROJECT, HURR_PROJECT, TEMP_PROJECT, PLACES_DIR (defaults below).
+  * STORM_GAPS and the "end of storm file" check depend on the IBTrACS file that was downloaded. If you
+    download a newer version, re-check them.
 """
-import bisect, collections, csv, datetime as dt, io, json, math, os, re, sys, urllib.parse, urllib.request
+import collections, csv, datetime as dt, json, math, os, re, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-HOST = os.environ.get('HOST', 'http://127.0.0.1:3333')
-SHARK = os.environ.get('SHARK_PROJECT', '1901919769536')
-HURR = os.environ.get('HURR_PROJECT', '2045187819347')
-TEMP = os.environ.get('TEMP_PROJECT', '2260905052877')
-PLACES_DIR = os.environ.get('PLACES_DIR', os.path.join(HERE, '..', 'data'))
-OUT = os.path.join(HERE, 'outputs')
+SHARK_CSV = os.path.join('data', 'cleaned', 'shark.csv')
+HURR_CSV = os.path.join('data', 'cleaned', 'ibtracs.csv')
+TEMP_CSV = os.path.join('data', 'cleaned', 'temp.csv')
+PLACES_DIR = os.path.join('data', 'places')
+OUT = 'results'
 
 COUNTRIES = {'Usa': 'US', 'Australia': 'AU', 'South Africa': 'ZA'}
 TEMP_MAX_KM, STORM_MAX_KM, STORM_DAYS, MIN_BASELINE_YEARS, FIRST_YEAR = 100, 500, 7, 10, 1945
@@ -91,44 +90,54 @@ AU_ABBR = {'nsw': 'New South Wales', 'qld': 'Queensland', 'vic': 'Victoria', 'sa
            'wa': 'Western Australia', 'nt': 'Northern Territory', 'tas': 'Tasmania', 'act': 'Australian Capital Territory'}
 
 
-# ------------------------------------------------------------ OpenRefine API
-def refine(path, data=None, csrf=False, raw=False):
-    url = HOST + path
-    if csrf:
-        tok = json.load(urllib.request.urlopen(HOST + '/command/core/get-csrf-token'))['token']
-        url += ('&' if '?' in url else '?') + 'csrf_token=' + tok
-    body = urllib.parse.urlencode(data).encode() if data else None
-    with urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=900) as r:
-        return r.read() if raw else json.load(r)
 
-
-ROW_MODE = json.dumps({'facets': [], 'mode': 'row-based'})
-
-
-def columns(pid):
-    return {c['name']: c['cellIndex'] for c in refine('/command/core/get-models?project=' + pid)['columnModel']['columns']}
+# ------------------------------------------------------------ reading the OpenRefine exports
+def read_csv(path):
+    """All rows of a CSV as dicts of text ('' for missing cells)."""
+    if not os.path.exists(path):
+        sys.exit(f'missing input file: {path}\nExport it from OpenRefine first (see openrefine/README.md).')
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        return [{k: (v or '') for k, v in r.items() if k is not None} for r in csv.DictReader(f)]
 
 
 def shark_rows():
-    """[(row_index, {column: text})] straight from the project, so row indexes are exact."""
-    cols = columns(SHARK)
-    data = refine(f'/command/core/get-rows?project={SHARK}&start=0&limit=1000000', {'engine': ROW_MODE}, csrf=True)
-    out = []
-    for r in data['rows']:
-        cells = r['cells']
-        row = {}
-        for name, i in cols.items():
-            v = (cells[i] or {}).get('v') if i < len(cells) and cells[i] else None
-            row[name] = '' if v is None else str(v)
-        out.append((r['i'], row))
-    return out
+    """[(row_index, {column: text})]; the index is the row's position in the file."""
+    return list(enumerate(read_csv(SHARK_CSV)))
 
 
-def table(pid):
-    raw = refine('/command/core/export-rows', {'project': pid, 'format': 'tsv', 'engine': ROW_MODE}, csrf=True, raw=True)
-    rd = csv.reader(io.StringIO(raw.decode('utf8')), delimiter='\t', quoting=csv.QUOTE_NONE)
-    head = next(rd)
-    return [dict(zip(head, r)) for r in rd if any(c.strip() for c in r)]
+def table(path):
+    """Rows of a CSV, skipping completely empty rows."""
+    return [r for r in read_csv(path) if any(v.strip() for v in r.values())]
+
+
+def check_inputs():
+    """Fail early, with a readable message, if an export is missing columns or has the wrong shape."""
+    required = {
+        SHARK_CSV: ['Country', 'Date', 'Year', 'State', 'Type', 'Fatal Y/N', 'Geo Latitude', 'Geo Longitude'],
+        HURR_CSV: ['SID', 'NAME', 'ISO_TIME', 'LAT', 'LON', 'USA_WIND', 'SSHS_LABEL'],
+        TEMP_CSV: ['STATION_ID', 'LAT', 'LON', 'YEAR'] + [m.upper() for m in MONTHS],
+    }
+    for path, cols in required.items():
+        if not os.path.exists(path):
+            sys.exit(f'missing input file: {path}\nExport it from OpenRefine first (see openrefine/README.md).')
+        with open(path, newline='', encoding='utf-8-sig') as f:
+            have = next(csv.reader(f), [])
+        missing = [c for c in cols if c not in have]
+        if missing:
+            sys.exit(f'{path}: missing columns {missing}. Check that the right OpenRefine history was applied '
+                     f'and that the export is a comma-separated CSV.')
+        if path == SHARK_CSV:
+            clash = [c for c in NEW_COLUMNS if c in have]
+            if clash:
+                sys.exit(f'{path}: these columns are created by this script but already exist: {clash}. '
+                         f'Remove the integration steps from the OpenRefine history.')
+    first = table(HURR_CSV)[:1]
+    try:
+        if first:
+            float(first[0]['LAT'])
+    except ValueError:
+        sys.exit(f'{HURR_CSV}: LAT of the first data row is not a number. The IBTrACS units row (the second '
+                 f'header row) must be removed before or during cleaning.')
 
 
 # ------------------------------------------------------------ helpers
@@ -220,11 +229,13 @@ def place_grid():
     return grid
 
 
+
 # ------------------------------------------------------------ build
 def build():
     os.makedirs(OUT, exist_ok=True)
-    print('reading projects ...', flush=True)
-    sharks, hurr, temp = shark_rows(), table(HURR), table(TEMP)
+    check_inputs()
+    print('reading cleaned files ...', flush=True)
+    sharks, hurr, temp = shark_rows(), table(HURR_CSV), table(TEMP_CSV)
     places = place_grid()
 
     # temperature: station metadata, monthly values, station climatology
@@ -247,10 +258,7 @@ def build():
     for r in hurr:
         by_day[dt.date.fromisoformat(r['ISO_TIME'][:10])].append((float(r['LAT']), float(r['LON']), r))
     storm_end = max(by_day)
-    over_land = sum(r['DIST2LAND'].strip() == '0' for r in hurr)
     print(f'storms: {len(hurr):,} points, {len({r["SID"] for r in hurr}):,} storms, through {storm_end}')
-    if over_land == len(hurr):
-        print('WARNING: every storm point has DIST2LAND=0 - the file holds only over-land points; offshore storms are missed.')
 
     matches, attacks = {}, []
     for idx, r in sharks:
@@ -367,7 +375,12 @@ def build():
                              'storm_count': len(s) if covered else '',
                              'max_storm_wind_kt': max(winds) if covered and winds else ''})
 
-    json.dump(matches, open(os.path.join(OUT, 'matches.json'), 'w'))
+    integrated = [{**r, **matches[i]} for i, r in sharks if i in matches]
+    with open(os.path.join(OUT, 'shark_attacks_integrated.csv'), 'w', newline='', encoding='utf8') as f:
+        w = csv.DictWriter(f, fieldnames=list(integrated[0]))
+        w.writeheader()
+        w.writerows(integrated)
+    print(f'wrote {len(integrated):,} integrated shark rows -> {OUT}/shark_attacks_integrated.csv')
     with open(os.path.join(OUT, 'region_month_frequency.csv'), 'w', newline='', encoding='utf8') as f:
         w = csv.DictWriter(f, fieldnames=list(freq[0]))
         w.writeheader()
@@ -389,110 +402,7 @@ def build():
     print(json.dumps(summary, indent=2))
 
 
-# ------------------------------------------------------------ write back to OpenRefine
-def apply():
-    matches = {int(k): v for k, v in json.load(open(os.path.join(OUT, 'matches.json'))).items()}
-    cols = columns(SHARK)
-    clash = [c for c in NEW_COLUMNS + ['_rowkey'] if c in cols]
-    if clash:
-        sys.exit(f'these columns already exist, undo them first: {clash}')
-    n = len(cols)
-    base = {'engineConfig': {'facets': [], 'mode': 'row-based'}}
-    grel = 'grel:if(cells["Country"]==null, "", if(inArray(["Usa","Australia","South Africa"], trim(cells["Country"].value)), "r"+rowIndex, ""))'
-    ops = [dict(base, op='core/column-addition', baseColumnName='Country', expression=grel, onError='set-to-blank',
-                newColumnName='_rowkey', columnInsertIndex=n, description='temporary row key')]
-    for i, name in enumerate(NEW_COLUMNS, 1):
-        ops.append(dict(base, op='core/column-addition', baseColumnName='_rowkey', expression='grel:value',
-                        onError='set-to-blank', newColumnName=name, columnInsertIndex=n + i, description='Add ' + name))
-        groups = collections.defaultdict(list)
-        for idx, rec in matches.items():
-            groups[str(rec[name])].append(f'r{idx}')
-        edits = [{'from': keys, 'fromBlank': False, 'fromError': False, 'to': to} for to, keys in groups.items()]
-        ops.append(dict(base, op='core/mass-edit', columnName=name, expression='value', edits=edits, description='Fill ' + name))
-    ops.append({'op': 'core/column-removal', 'columnName': '_rowkey', 'description': 'drop temporary row key'})
-    for name in NUMERIC:
-        ops.append(dict(base, op='core/text-transform', columnName=name, expression="grel:if(value=='',value,toNumber(value))",
-                        onError='keep-original', repeat=False, repeatCount=10, description=f'Convert {name} to number'))
-    res = refine('/command/core/apply-operations', {'project': SHARK, 'operations': json.dumps(ops)}, csrf=True)
-    if res.get('code') != 'ok':
-        sys.exit('OpenRefine rejected the operations: %s' % res.get('message'))
-    print(f'added {len(NEW_COLUMNS)} columns to project {SHARK}')
-
-
-def verify():
-    matches = {int(k): v for k, v in json.load(open(os.path.join(OUT, 'matches.json'))).items()}
-    bad = checked = stray = 0
-    for idx, row in shark_rows():
-        for name in NEW_COLUMNS:
-            got = row.get(name, '')
-            if idx not in matches:
-                stray += got != ''
-                continue
-            want = str(matches[idx][name])
-            checked += 1
-            same = got == want
-            if not same and name in NUMERIC and got and want:
-                same = abs(float(got) - float(want)) < 1e-9
-            bad += not same
-    print(f'cells checked: {checked:,} | mismatches: {bad} | filled cells on non-target rows: {stray}')
-    # export the integrated dataset (rows that have any data)
-    rows = table(SHARK)
-    with open(os.path.join(OUT, 'shark_attacks_integrated.tsv'), 'w', encoding='utf8') as f:
-        f.write('\t'.join(rows[0]) + '\n')
-        for r in rows:
-            f.write('\t'.join(r.values()) + '\n')
-    print(f'exported {len(rows):,} rows, {len(rows[0])} columns -> outputs/shark_attacks_integrated.tsv')
-    sys.exit(1 if bad or stray else 0)
-
-
-# ------------------------------------------------------------ delete rows outside the three countries
-KEEP_EXPR = ('grel:if(isBlank(value), "delete", if(inArray(["Usa","Australia","South Africa"], trim(value)), '
-             '"keep", "delete"))')
-
-
-def country_filter(selected):
-    sel = [{'v': {'v': s, 'l': s}} for s in selected]
-    return {'facets': [{'type': 'list', 'name': 'c', 'columnName': 'Country', 'expression': KEEP_EXPR,
-                        'omitBlank': False, 'omitError': False, 'selection': sel, 'selectBlank': False,
-                        'selectError': False, 'invert': False}], 'mode': 'row-based'}
-
-
-def delete():
-    rows = shark_rows()
-    keep_before = [r for _, r in rows if r['Country'].strip() in COUNTRIES]
-    expected = len(rows) - len(keep_before)
-    counts = refine('/command/core/compute-facets', {'project': SHARK, 'engine': json.dumps(country_filter([]))}, csrf=True)
-    facet = {c['v']['v']: c['c'] for c in counts['facets'][0]['choices']}
-    print('facet:', facet, '| expected to delete:', expected)
-    if expected == 0:
-        print('nothing to delete')
-        return
-    if facet.get('delete') != expected:
-        sys.exit('facet count differs from expectation; nothing deleted')
-    # back up every row that has data before removing anything (never overwrite an earlier backup)
-    os.makedirs(OUT, exist_ok=True)
-    backup, n = os.path.join(OUT, 'backup_before_delete.tsv'), 1
-    while os.path.exists(backup):
-        n += 1
-        backup = os.path.join(OUT, f'backup_before_delete_{n}.tsv')
-    data = table(SHARK)
-    with open(backup, 'x', encoding='utf8') as f:
-        f.write('\t'.join(data[0]) + '\n')
-        for r in data:
-            f.write('\t'.join(r.values()) + '\n')
-    print('backup ->', backup)
-    op = [{'op': 'core/row-removal', 'engineConfig': country_filter(['delete']),
-           'description': 'Remove rows outside Usa, Australia, South Africa'}]
-    res = refine('/command/core/apply-operations', {'project': SHARK, 'operations': json.dumps(op)}, csrf=True)
-    if res.get('code') != 'ok':
-        sys.exit('failed: %s' % res.get('message'))
-    after = [r for _, r in shark_rows()]
-    print('rows now:', len(after), '| kept rows identical:', after == keep_before)
 
 
 if __name__ == '__main__':
-    step = sys.argv[1] if len(sys.argv) > 1 else ''
-    steps = {'build': build, 'apply': apply, 'verify': verify, 'delete': delete}
-    if step not in steps:
-        sys.exit(__doc__)
-    steps[step]()
+    build()
