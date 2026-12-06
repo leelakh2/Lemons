@@ -14,7 +14,7 @@ Inputs (CSV files exported from OpenRefine after applying the saved histories in
                             SSHS_LABEL, DIST2LAND
   data/cleaned/temp-data-cleaned.csv     GHCN-monthly style, one row per station-year: STATION_ID, nearest_city, LAT, LON, YEAR,
                             JAN..DEC (deg C)
-  data/places/places_qid.tsv and data/places/tier2/places_qid.tsv
+  data/places/places_qid.tsv and data/places/tier2_places_qid.tsv
                             GeoNames populated places with admin1 codes; used only to say which state/province a
                             station or storm point is in
 
@@ -211,7 +211,7 @@ def region_from_text(cc, state):
 
 def place_grid():
     grid = Grid()
-    for f in ('places_qid.tsv', os.path.join('tier2', 'places_qid.tsv')):
+    for f in ('places_qid.tsv', 'tier2_places_qid.tsv'):
         for p in csv.DictReader(open(os.path.join(PLACES_DIR, f), encoding='utf8'), delimiter='\t'):
             cc, a = p['cc'], p['admin1']
             if cc == 'US':

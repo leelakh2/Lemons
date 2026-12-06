@@ -1,0 +1,21 @@
+{
+  "target_rows": 243,
+  "date_precision": {
+    "day": 156,
+    "reported": 43,
+    "month": 11,
+    "year": 30,
+    "day (year conflict)": 1,
+    "month (year conflict)": 1,
+    "unknown": 1
+  },
+  "rows_with_temperature": 37,
+  "rows_with_anomaly": 37,
+  "rows_storm_checked": 38,
+  "rows_storm_nearby": 0,
+  "frequency_rows": 19280,
+  "frequency_regions": 20,
+  "attacks_in_frequency_table": 114,
+  "target_attacks_since_1945_left_out_of_frequency": 42,
+  "last_month": "2025-04"
+}
