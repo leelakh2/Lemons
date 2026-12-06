@@ -1,8 +1,8 @@
 import os
 import pandas as pd
 
-input_file = "data/raw/hurricane_data_raw.csv"
-output_file = "data/processed/hurricane_data_processed.csv"
+input_file = "data/raw/hurricane-data-raw.csv"
+output_file = "data/processed/hurricane-data-processed.csv"
 
 os.makedirs(os.path.dirname(output_file), exist_ok=True)
 df = pd.read_csv(

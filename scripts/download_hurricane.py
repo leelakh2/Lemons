@@ -7,7 +7,7 @@ BASE_URL = (
     "v04r01/access/csv/"
 )
 REMOTE_FILE = "ibtracs.ALL.list.v04r01.csv"
-output_file = "data/raw/hurricane_data_raw.csv"
+output_file = "data/raw/hurricane-data-raw.csv"
 
 url = BASE_URL + REMOTE_FILE
 os.makedirs(os.path.dirname(output_file), exist_ok=True)
