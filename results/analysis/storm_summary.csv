@@ -1,0 +1,7 @@
+country,storm_activity,region_months,incidents,fatal_incidents,average,fatal_percentage
+Australia,No storm recorded,3442,20,1,0.005810575246949448,5.0
+Australia,Storm recorded,398,2,0,0.005025125628140704,0.0
+South Africa,No storm recorded,2876,40,7,0.013908205841446454,17.5
+South Africa,Storm recorded,4,0,0,0.0,
+United States,No storm recorded,11738,47,9,0.0040040892826716645,19.148936170212767
+United States,Storm recorded,742,4,0,0.005390835579514825,0.0
