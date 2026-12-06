@@ -9,10 +9,10 @@ or directly:
     python3 scripts/integrate.py
 
 Inputs (CSV files exported from OpenRefine after applying the saved histories in openrefine/)
-  data/cleaned/shark.csv    Shark Attack Data, already carrying `Geo Latitude`/`Geo Longitude` columns
-  data/cleaned/ibtracs.csv  storm track points: SID, SEASON, NAME, ISO_TIME, BASIN, LAT, LON, USA_WIND, USA_SSHS,
+  data/cleaned/Shark-Attack-Data-Cleaned.csv    Shark Attack Data, already carrying `Geo Latitude`/`Geo Longitude` columns
+  data/cleaned/hurricane-data-cleaned.csv  storm track points: SID, SEASON, NAME, ISO_TIME, BASIN, LAT, LON, USA_WIND, USA_SSHS,
                             SSHS_LABEL, DIST2LAND
-  data/cleaned/temp.csv     GHCN-monthly style, one row per station-year: STATION_ID, nearest_city, LAT, LON, YEAR,
+  data/cleaned/temp-data-cleaned.csv     GHCN-monthly style, one row per station-year: STATION_ID, nearest_city, LAT, LON, YEAR,
                             JAN..DEC (deg C)
   data/places/places_qid.tsv and data/places/tier2/places_qid.tsv
                             GeoNames populated places with admin1 codes; used only to say which state/province a
@@ -53,9 +53,9 @@ KNOWN LIMITATIONS
 """
 import collections, csv, datetime as dt, json, math, os, re, sys
 
-SHARK_CSV = os.path.join('data', 'cleaned', 'shark.csv')
-HURR_CSV = os.path.join('data', 'cleaned', 'ibtracs.csv')
-TEMP_CSV = os.path.join('data', 'cleaned', 'temp.csv')
+SHARK_CSV = os.path.join('data', 'cleaned', 'Shark-Attack-Data-Cleaned.csv')
+HURR_CSV = os.path.join('data', 'cleaned', 'hurricane-data-cleaned.csv')
+TEMP_CSV = os.path.join('data', 'cleaned', 'temp-data-cleaned.csv')
 PLACES_DIR = os.path.join('data', 'places')
 OUT = 'results'
 
