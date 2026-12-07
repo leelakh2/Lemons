@@ -16,7 +16,7 @@ def read_table(input_dir, name):
     return pd.read_csv(input_dir / f"{name}.csv", index_col=0)
 
 
-def finish(., output_dir, name, title, xlabel, ylabel):
+def finish(ax, output_dir, name, title, xlabel, ylabel):
     """Label, style, save and close a figure."""
     ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
     ax.grid(axis="y", alpha=0.2)
