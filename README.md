@@ -47,7 +47,74 @@ For shark attacks, the date, year, and time shows when the incident happened. Th
 
 After integration with the other two datasets, new columns were added like standardized date. From the temperature dataset, monthly temperature from the nearest station within 100 km, which was 3,454 records, were integrated. The integration added columns for temperature station ID, temperature station distance (km), month temperature (C), temperature anomaly (C), and temperature baseline years. The hurricane data, pulled from storms within 500 km and 7 days of the incident and found for 203 of 3,399 records checked, added columns for storm nearby, storm count, nearest storm ID, nearest storm name, storm distance (km), storm days from attack, storm wind (kt), and storm category.
 
-<!-- Add data dictionary. -->
+### Integrated Shark Attack Dataset Dictionary
+
+File: `shark_attacks_integrated.tsv` (4,728 rows, 40 columns, one row per incident)
+
+#### Original incident fields
+
+| Column | Type | Description |
+|---|---|---|
+| Date | Text | Incident date as written in the source |
+| Year | Text | Year of incident; 0000 means unknown |
+| Type | Category | Unprovoked, Provoked, Invalid, Watercraft, Sea Disaster, Questionable, and others |
+| Country | Category | Usa, Australia, or South Africa |
+| State | Text | State, province, or area |
+| Location | Text | Place of the incident |
+| Location + State | Text | Combined location from earlier cleaning |
+| Activity | Text | What the person was doing |
+| Name | Text | Person or vessel name (personal information) |
+| Sex | Category | Mostly M or F |
+| Age | Text | Mostly numbers, with some free text |
+| Injury | Text | Description of injuries |
+| Fatal Y/N | Category | Mostly Y or N, with some variants and UNKNOWN |
+| Time | Text | Time of day, in several formats |
+| Species | Text | Shark species or size |
+| Source | Text | Who reported the incident |
+
+#### Location fields
+
+| Column | Type | Description |
+|---|---|---|
+| Geo Matched Place | Text | Place returned by OpenStreetMap Nominatim |
+| Geo Latitude | Decimal degrees | Latitude of the matched place |
+| Geo Longitude | Decimal degrees | Longitude of the matched place |
+| Geo Source | Text | Geocoding service used |
+| Geo Confidence | Category | high, medium, or low |
+| Nearest City | Text | Closest city or town, from GeoNames |
+| Distance to City (mi) | Number (miles) | Distance to that city |
+| Nearest City Wikidata QID | Identifier | Wikidata ID of that city |
+| City Match Flag | Category | ok, qid_fallback, no_qid, remote, or remote_small_town |
+
+#### Date fields
+
+| Column | Type | Description |
+|---|---|---|
+| Event Date | ISO 8601 date | YYYY-MM-DD, YYYY-MM, or YYYY, depending on what is known |
+| Date Precision | Category | day, month, year, reported, or unknown; may add "(year conflict)" |
+
+#### Temperature fields
+
+| Column | Type | Description |
+|---|---|---|
+| Temp Station ID | Identifier | Nearest station within 100 km with data for that month |
+| Temp Station Distance (km) | Number (km) | Distance to that station |
+| Month Temp (C) | Number (°C) | Average air temperature for the incident month |
+| Temp Anomaly (C) | Number (°C) | Difference from the station's average for that calendar month |
+| Temp Baseline Years | Integer | Years in that average; an anomaly needs at least 10 |
+
+#### Tropical cyclone fields
+
+| Column | Type | Description |
+|---|---|---|
+| Storm Nearby | Y/N | Whether a storm was within 500 km and 7 days |
+| Storm Count | Integer | Number of different storms in that window |
+| Nearest Storm ID | Identifier | ID (SID) of the closest storm |
+| Nearest Storm Name | Text | Name of that storm, if it has one |
+| Storm Distance (km) | Number (km) | Distance to its closest track point |
+| Storm Days From Attack | Integer (days) | Storm date minus attack date; negative means before the attack |
+| Storm Wind (kt) | Number (knots) | Wind speed at that point, if recorded |
+| Storm Category | Text | Intensity label, such as Tropical Storm or Cat 1 |
 
 ### Temperature Dataset
 
@@ -57,7 +124,18 @@ This dataset allows us to compare temperature patterns with shark attack records
 
 Within this dataset, there is a column for station ID to specify which of the three countries, nearest city to the station, latitude and longitude to match to the other datasets, calendar year, and twelve months of average monthly temperature in degrees Celsius, which is used in integration with the other datasets. 
 
-<!-- Add file links, and documentation. -->
+### Temperature Input Dataset Dictionary
+
+558,396 rows; one row per station per year
+
+| Column | Type | Description |
+|---|---|---|
+| STATION_ID | Identifier | Station code; US = United States, AS = Australia, SF = South Africa |
+| nearest_city | Text | City label supplied with the file; sometimes wrong |
+| LAT | Decimal degrees | Station latitude |
+| LON | Decimal degrees | Station longitude |
+| YEAR | Integer | Calendar year |
+| JAN to DEC | Number (°C) | Twelve columns of monthly average temperature |
 
 ### Tropical Cyclone Dataset
 
@@ -69,7 +147,23 @@ The final dataset has 45,157 track points and 11 columns, covering 3,938 unique 
 
 The columns include the unique storm identification, storm season, date and time of the observation in ISO time, ocean basin code, latitude and longitude of the storm position, wind speed in knots, Saffir-Simpson intensity code and its label, and the distance of the storm to land in kilometers.
 
-<!-- Add file links, and documentation. -->
+### Tropical Cyclone Input Dataset Dictionary
+
+45,157 rows; one row per storm track point
+
+| Column | Type | Description |
+|---|---|---|
+| SID | Identifier | Storm ID |
+| SEASON | Integer | Storm season, not always the calendar year |
+| NAME | Text | Storm name; often blank |
+| ISO_TIME | ISO 8601 (UTC) | Time of the observation |
+| BASIN | Code | Ocean basin: NA, EP, WP, NI, SI, SP, or SA |
+| LAT | Decimal degrees | Storm latitude |
+| LON | Decimal degrees | Storm longitude |
+| USA_WIND | Number (knots) | Wind speed; often blank |
+| USA_SSHS | Integer code | Saffir-Simpson intensity code |
+| SSHS_LABEL | Text | Label for that code |
+| DIST2LAND | Number (km) | Distance to land; 0 in every row of this file |
 
 ### Data Integration
 
@@ -231,6 +325,12 @@ Our complete [numerical results](results/analysis/) and [visualizations](results
 
 One of the main lessons from this project was the importance of standardizing data before attempting to integrate multiple datasets. Although all three datasets contain geographic and temporal information, differences in how these attributes are represented made the integration process more complex than we originally expected.
 
+We also learned that it is important to test how well datasets will connect before building the full workflow. Our final analysis was limited by how many records could be matched across sources. If we had tested the matching rules on a small sample earlier, we could have found coverage problems sooner and adjusted our approach, such as changing distance limits or choosing different source files. 
+
+Another lesson was to reduce data to the level needed for each step before processing it. For example, the temperature data has one row per station per year, but location matching only needs to happen once per station. Matching 13,288 unique stations instead of 558,396 rows made the process much faster. Looking up every row through Wikidata one at a time would have taken days and risked being blocked by the service.
+
+Finally, we learned that online data sources can change or disappear. The Global Shark Attack File website became unavailable during our project, and Wikidata is edited continuously, so the same query may return different results in the future. Saving copies of the data we used, recording when it was downloaded, and storing checksums are necessary for others to reproduce our results.
+
 ### Potential Future Improvements
 
 Future work could expand the geographic scope beyond the United States, Australia, and South Africa. Including additional countries would provide a broader understanding of how shark attacks and weather patterns are related across different regions.
@@ -242,33 +342,40 @@ Additional variables, such as ocean temperatures, beach attendance, and human ac
 <!-- Expand this section to approximately 500-1000 words after final results are available. -->
 
 
+
 ## Challenges
 
 ### Large Datasets
 
-One of our first challenges was that the temperature and tropical cyclone datasets were too large to conveniently upload to GitHub. We addressed this by filtering the datasets to include records from 1945 onward and reducing unnecessary observations while keeping the variables needed for our research question.
+One of our first challenges was that the temperature and tropical cyclone datasets were too large to conveniently upload to GitHub. We addressed this by creating Python scripts that filtered the datasets to include records from 1945 onward and reduced unnecessary observations while keeping the variables needed for our research question.
 
-We also narrowed our geographic scope to three countries to make the cleaning and integration processes more manageable.
+We also narrowed our geographic scope to the United States, Australia, and South Africa to make the cleaning and integration processes more manageable. Although reducing the size of the tropical cyclone dataset made it easier to work with, it also limited the number of storm observations available for our analysis. This required us to consider the trade-off between maintaining a manageable dataset and preserving enough information to answer our research question.
 
 ### Geographic Matching
 
-Another major challenge was matching shark attack locations with the temperature and tropical cyclone datasets. Shark attack records often contain specific beaches or small towns that may not be available in Wikidata.
+Another major challenge was matching shark attack locations with the temperature and tropical cyclone datasets. Shark attack records often contained specific beaches, small towns, or inconsistently spelled locations, while the other two datasets primarily used latitude and longitude.
 
-The tropical cyclone dataset presented an additional challenge because many of its coordinates are located in the ocean rather than near a specific city. Geographic matching therefore required additional processing to identify relevant locations.
+To address this, we used OpenStreetMap, GeoNames, and Wikidata to identify geographic coordinates and standardize locations. The tropical cyclone dataset presented an additional challenge because many storm coordinates were located in the ocean rather than near a specific city.
 
-For the temperature data, we reduced the dataset to one row per weather station before matching stations to cities, which made the matching process more efficient.
+For the temperature data, we reduced the dataset to one row per weather station before matching stations to their nearest cities using Haversine distance. We then matched the location information back to the original temperature records using the station ID. This made the process more efficient by avoiding repeated calculations for the same stations.
 
-### Temporal Matching
+### Temporal Matching and Data Integration
 
-The datasets do not all record time at the same level of detail. Shark attack and tropical cyclone records contain specific dates, while temperature data contains monthly averages. These differences required us to determine an appropriate temporal linkage method before integrating the datasets.
+The datasets did not all record time at the same level of detail. Shark attack and tropical cyclone records contained specific dates, while temperature data contained monthly averages. Some shark attack records also had incomplete or inconsistent dates.
+
+We addressed this by standardizing dates and establishing specific criteria for matching records. Shark attacks were matched to temperature stations within 100 kilometers during the same month and to storm observations within 500 kilometers and seven days of the incident. We also created a regional dataset using country, state or province, year, and month as a composite key. This allowed us to compare weather conditions during months with and without recorded shark incidents.
 
 ### Missing and Inconsistent Information
 
-Some shark attack records contain missing location information, while temperature and tropical cyclone records contain missing weather measurements.
+All three datasets contained some missing or inconsistent information. Shark attack records were missing geographic details, temperature stations did not always have readings for every month, and many tropical cyclone observations lacked wind speed measurements.
 
-Rather than automatically filling in missing values, we needed to determine which records could reasonably be included in our analysis and acknowledge the limitations associated with incomplete data.
+We used OpenRefine and Python to standardize inconsistent values. Rather than estimating missing measurements, we retained them as missing and excluded them from calculations where necessary. Although this reduced the amount of usable data for certain parts of our analysis, it prevented us from introducing additional inaccuracies.
 
-<!-- Add final challenges and solutions. Ensure this section is approximately 500 words. -->
+### Data Availability and Reproducibility
+
+An unexpected challenge was that the original Global Shark Attack File website became unavailable during our project. This made it difficult to retrieve the same version of the dataset. We addressed this by retaining a previously downloaded copy and identifying an archived version, although the archived version does not contain all the same records.
+
+We also organized our repository into separate folders and created individual scripts for data processing, integration, analysis, and visualization. By preserving our OpenRefine operation histories and documenting our workflow, we made it easier for others to understand and reproduce our work. However, differences between the available versions of the original shark attack dataset remain a limitation.
 
 
 ## Reproducing
@@ -314,7 +421,8 @@ The scripts require pandas, NumPy, and Matplotlib and are designed to run sequen
 
 ## References
 
-- The Global Shark Attack File was found at https://www.sharkattackfile.net/incidentlog.htm. Since the beginning of this project, the domain has expired and the original dataset is not active. The original dataset was downloaded and is available within the repo. The script pulls an outdated public version of the shark attack data. 
+- The Global Shark Attack File was found at https://www.sharkattackfile.net/incidentlog.htm. Since the beginning of this project, the domain has expired and the original dataset is not active. The original dataset was downloaded and is available within the repo. The script pulls an outdated public version of the shark attack data.
+- NEED TO INCLUDE BOTH LINKS
 
   
 ### Datasets
