@@ -5,11 +5,33 @@ rule run_all:
         "data/processed/station_cities.csv",
         "data/processed/temp-data-processed.csv"
 
+rule download_weather_box:
+    output:
+        "data/raw/ghcnm.raw.gz"
+    params:
+        url="https://uofi.box.com/shared/static/dawm19l06yqvs7k0vgephnxa345dy7ha.gz"
+    shell:
+        "python scripts/download_box.py "
+        '--url "{params.url}" '
+        '--output "{output}"'
+
 rule download_hurricane_data:
     output: 
-        "data/raw/hurricane-data-raw.csv"
+        csv="data/raw/hurricane-data-raw.csv",
+        metadata="data/raw/hurricane-data-raw.metadata.json"
     shell:
         "python scripts/download_hurricane.py"
+
+rule verify_raw_data:
+    input:
+        shark="data/raw/GSAF5.xls",
+        temperature="data/raw/ghcnm.raw.gz",
+        checksums="checksums.txt",
+        script="scripts/verify_checksums.py"
+    output:
+        touch("data/raw/.verified")
+    shell:
+        "python scripts/verify_checksums.py"
 
 rule process_hurricane_data:
     input:
@@ -21,7 +43,8 @@ rule process_hurricane_data:
 
 rule process_shark_data:
     input:
-        "data/raw/GSAF5.xls"
+        "data/raw/GSAF5.xls",
+        verified="data/raw/.verified"
     output:
         "data/processed/Shark-Attack-Data-Processed.csv"
     shell:
@@ -29,7 +52,8 @@ rule process_shark_data:
 
 rule process_weather_data:
     input:
-        "data/raw/ghcnm.raw.gz"
+        "data/raw/ghcnm.raw.gz",
+        verified="data/raw/.verified"
     output:
         "data/processed/temp-data-processed.csv"
     shell:
