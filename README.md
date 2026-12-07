@@ -688,14 +688,9 @@ Additional information regarding ethical considerations, attribution, and data r
 
 The license for software created as part of this project is available in [LICENSE](LICENSE).
 
-## References
-
-- The Global Shark Attack File was found at https://www.sharkattackfile.net/incidentlog.htm. Since the beginning of this project, the domain has expired and the original dataset is not active. The original dataset was downloaded and is available within the repo. The script pulls an outdated public version of the shark attack data.
-
-  
 ### Datasets
 
-- Global Shark Attack File (GSAF).
+- The Global Shark Attack File was found at https://www.sharkattackfile.net/incidentlog.htm. Since the beginning of this project, the domain has expired and the original dataset is not active. The original dataset was downloaded and is available within the repo. The script pulls an outdated public version of the shark attack data.
 - NOAA Global Historical Climatology Network - Monthly (GHCN-M), Version 4 (v4.0.1.20261010). NOAA National Centers for Environmental Information. https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-monthly. Accessed October 11, 2026.
 - NOAA's International Best Track Archive for Climate Stewardship (IBTrACS) data, https://www.ncei.noaa.gov/products/international-best-track-archive. Accessed December 7, 2026.
 
