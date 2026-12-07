@@ -336,33 +336,40 @@ Additional variables, such as ocean temperatures, beach attendance, and human ac
 <!-- Expand this section to approximately 500-1000 words after final results are available. -->
 
 
+
 ## Challenges
 
 ### Large Datasets
 
-One of our first challenges was that the temperature and tropical cyclone datasets were too large to conveniently upload to GitHub. We addressed this by filtering the datasets to include records from 1945 onward and reducing unnecessary observations while keeping the variables needed for our research question.
+One of our first challenges was that the temperature and tropical cyclone datasets were too large to conveniently upload to GitHub. We addressed this by creating Python scripts that filtered the datasets to include records from 1945 onward and reduced unnecessary observations while keeping the variables needed for our research question.
 
-We also narrowed our geographic scope to three countries to make the cleaning and integration processes more manageable.
+We also narrowed our geographic scope to the United States, Australia, and South Africa to make the cleaning and integration processes more manageable. Although reducing the size of the tropical cyclone dataset made it easier to work with, it also limited the number of storm observations available for our analysis. This required us to consider the trade-off between maintaining a manageable dataset and preserving enough information to answer our research question.
 
 ### Geographic Matching
 
-Another major challenge was matching shark attack locations with the temperature and tropical cyclone datasets. Shark attack records often contain specific beaches or small towns that may not be available in Wikidata.
+Another major challenge was matching shark attack locations with the temperature and tropical cyclone datasets. Shark attack records often contained specific beaches, small towns, or inconsistently spelled locations, while the other two datasets primarily used latitude and longitude.
 
-The tropical cyclone dataset presented an additional challenge because many of its coordinates are located in the ocean rather than near a specific city. Geographic matching therefore required additional processing to identify relevant locations.
+To address this, we used OpenStreetMap, GeoNames, and Wikidata to identify geographic coordinates and standardize locations. The tropical cyclone dataset presented an additional challenge because many storm coordinates were located in the ocean rather than near a specific city.
 
-For the temperature data, we reduced the dataset to one row per weather station before matching stations to cities, which made the matching process more efficient.
+For the temperature data, we reduced the dataset to one row per weather station before matching stations to their nearest cities using Haversine distance. We then matched the location information back to the original temperature records using the station ID. This made the process more efficient by avoiding repeated calculations for the same stations.
 
-### Temporal Matching
+### Temporal Matching and Data Integration
 
-The datasets do not all record time at the same level of detail. Shark attack and tropical cyclone records contain specific dates, while temperature data contains monthly averages. These differences required us to determine an appropriate temporal linkage method before integrating the datasets.
+The datasets did not all record time at the same level of detail. Shark attack and tropical cyclone records contained specific dates, while temperature data contained monthly averages. Some shark attack records also had incomplete or inconsistent dates.
+
+We addressed this by standardizing dates and establishing specific criteria for matching records. Shark attacks were matched to temperature stations within 100 kilometers during the same month and to storm observations within 500 kilometers and seven days of the incident. We also created a regional dataset using country, state or province, year, and month as a composite key. This allowed us to compare weather conditions during months with and without recorded shark incidents.
 
 ### Missing and Inconsistent Information
 
-Some shark attack records contain missing location information, while temperature and tropical cyclone records contain missing weather measurements.
+All three datasets contained some missing or inconsistent information. Shark attack records were missing geographic details, temperature stations did not always have readings for every month, and many tropical cyclone observations lacked wind speed measurements.
 
-Rather than automatically filling in missing values, we needed to determine which records could reasonably be included in our analysis and acknowledge the limitations associated with incomplete data.
+We used OpenRefine and Python to standardize inconsistent values. Rather than estimating missing measurements, we retained them as missing and excluded them from calculations where necessary. Although this reduced the amount of usable data for certain parts of our analysis, it prevented us from introducing additional inaccuracies.
 
-<!-- Add final challenges and solutions. Ensure this section is approximately 500 words. -->
+### Data Availability and Reproducibility
+
+An unexpected challenge was that the original Global Shark Attack File website became unavailable during our project. This made it difficult to retrieve the same version of the dataset. We addressed this by retaining a previously downloaded copy and identifying an archived version, although the archived version does not contain all the same records.
+
+We also organized our repository into separate folders and created individual scripts for data processing, integration, analysis, and visualization. By preserving our OpenRefine operation histories and documenting our workflow, we made it easier for others to understand and reproduce our work. However, differences between the available versions of the original shark attack dataset remain a limitation.
 
 
 ## Reproducing
