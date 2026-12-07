@@ -198,7 +198,7 @@ Relevant scripts include get_gsaf.py to retrieve the shark attack file, shark_ci
 
 The Global Shark Attack File's website domain has expired since beginning this project and downloading the updated dataset. We could not confirm its license or redistribution terms from the original source, and its availability did not mean that it was free to republish. For our analysis, we used a previously saved copy and archived versions on the Internet Archive will differ. The file can no longer be checked or updated at its original address, which limits reproducibility. For reproducibility, an outdated version of the file that was findable on the Internet Archive has been used as a substitute but does not include all of the data that is examined in our analysis. 
 
-The temperature data is attributed to NOAA's GHCN-Monthly, but our copy came from a less official source. We cannot guarantee that it is complete, current, or unaltered. It includes a city label that is sometimes wrong, and at least one station has physically impossible readings. It should be checked against NOAA's official release being being redistributed. 
+The temperature data comes from NOAA's GHCN-M Version 4, which is publicly available and in the public domain. The nearest city for each station was added using Wikidata, which is available under CC0. Some remote stations are far from their matched city, so the city label should be used as an approximate location. At least one station has physically impossible readings, so values should be checked before being used in other analyses.
 
 The cyclone data, IBTrACS, is published by NOAA and is openly available. Our copy contains only over-land positions and is missing January to April 2025 so it should not be presented as the full archive. 
 
@@ -232,7 +232,7 @@ We did not estimate or fill in any missing measurements. Records with incomplete
 
 All three datasets contain historical information, and our project focuses on records from 1945 onward. Because the datasets were collected over an extended period, the availability and completeness of records may differ across years.
 
-The shark attack data has historical records from 1945-2026 with no clear update schedule because it depends on when a shark attack occurs and is recorded. The file was acquired on September 1, 2026. The temperature dataset has records from January 1945 to September 2026. It updates monthly and was acquired in September of 2026. Tropical cyclone data is recorded from January 13, 1945 to January 2, 2026 and updated at least twice a week. This data was acquired in September 2026. 
+The shark attack data has historical records from 1945-2026 with no clear update schedule because it depends on when a shark attack occurs and is recorded. The file was acquired on September 1, 2026. The temperature dataset has records from January 1945 to September 2026. It updates monthly and was acquired on October 11, 2026. Tropical cyclone data is recorded from January 13, 1945 to January 2, 2026 and updated at least twice a week. This data was acquired in September 2026. 
 
 The number of temperature stations reporting rose from 4,318 in 1945 to 7,884 in 2000. Temperature matching was weaker for older attacks, so records from the 2020s had a higher match rate than from the 1940s. Recent records can also be incomplete. The shark data has 30 attacks in 2024, 46 in 2025, and 36 in 2026 compared with 70 or more a year from 2019 to 2023. The cyclone data has no observations for January to April 2025, and 2025 has much fewer observations than earlier years. 
 
@@ -346,9 +346,9 @@ Finally, we learned that online data sources can change or disappear. The Global
 
 Future work could expand the geographic scope beyond the United States, Australia, and South Africa. Including additional countries would provide a broader understanding of how shark attacks and weather patterns are related across different regions.
 
-Another potential improvement would be to use more precise geographic matching methods that account for the distance between shark attack locations, weather stations, and tropical cyclone observations. One option is to use the Wikidata identifiers already attached to both the shark attack and temperature data as a shared key. Both datasets now include the Wikidata QID of their nearest city, but these identifiers were used to describe locations rather than to join the datasets. Joining on the same city or administrative region identifier could make the integration more consistent and easier to check.
+Another potential improvement would be to use more precise geographic matching methods that account for the distance between shark attack locations, weather stations, and tropical cyclone observations. One option is to use the Wikidata identifiers already attached to both the shark attack and temperature data as a shared key. The shark data includes the Wikidata QID of each attack's nearest city, and the station-to-city lookup includes a QID for each temperature station, but these identifiers were used to describe locations rather than to join the datasets. Joining on the same city or administrative region identifier could make the integration more consistent and easier to check.
 
-The temperature-to-city matching could also be improved. Wikidata labels relatively few places in South Africa and Australia as cities, so some stations, especially on remote islands, were matched to cities hundreds of kilometers away. Including towns, setting a maximum distance, or reviewing distant matches by hand would make the city labels more reliable. We also found at least one Wikidata entry with incorrect coordinates, which shows that the reference data should be checked as well.
+The temperature-to-city matching could also be improved. Some stations, especially on remote islands, were matched to cities hundreds of kilometers away. Setting a maximum distance or reviewing distant matches by hand would make the city labels more reliable. We also found at least one Wikidata entry with incorrect coordinates, which shows that the reference data should be checked as well.
 
 A major improvement would be to replace land-based air temperature with sea surface temperature. Our temperature data comes from land weather stations, which may not reflect conditions in the water where shark attacks occur. Ocean temperature datasets, such as NOAA's sea surface temperature records, would likely be more relevant to shark behavior.
 
@@ -445,7 +445,7 @@ The scripts require pandas, NumPy, and Matplotlib and are designed to run sequen
 ### Datasets
 
 - Global Shark Attack File (GSAF).
-- NOAA Global Historical Climatology Network - Monthly (GHCN-M).
+- NOAA Global Historical Climatology Network - Monthly (GHCN-M), Version 4 (v4.0.1.20261010). NOAA National Centers for Environmental Information. https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-monthly. Accessed October 11, 2026.
 - NOAA International Best Track Archive for Climate Stewardship (IBTrACS).
 
 ### Software and Tools
@@ -455,5 +455,7 @@ The scripts require pandas, NumPy, and Matplotlib and are designed to run sequen
 - OpenRefine
 - Wikidata
 - GitHub
+- NumPy
+- scikit-learn
 
 <!-- Add complete formatted citations, URLs, versions, and any additional software used. -->
