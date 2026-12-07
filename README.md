@@ -398,7 +398,6 @@ An unexpected challenge was that the original Global Shark Attack File website b
 
 We also organized our repository into separate folders and created individual scripts for data processing, integration, analysis, and visualization. By preserving our OpenRefine operation histories and documenting our workflow, we made it easier for others to understand and reproduce our work. However, differences between the available versions of the original shark attack dataset remain a limitation.
 
-
 ### Workflow Testing and Debugging
 
 Another challenge we encountered was testing the automated workflow. During testing, we discovered a bug that caused the integrated shark attack dataset to contain significantly fewer records than intended. This affected our initial analysis and visualizations. We corrected the issue and reran the workflow, which allowed us to generate results using a much larger dataset.
@@ -687,7 +686,6 @@ The license for software created as part of this project is available in [LICENS
 ## References
 
 - The Global Shark Attack File was found at https://www.sharkattackfile.net/incidentlog.htm. Since the beginning of this project, the domain has expired and the original dataset is not active. The original dataset was downloaded and is available within the repo. The script pulls an outdated public version of the shark attack data.
-- NEED TO INCLUDE BOTH LINKS
 
   
 ### Datasets
