@@ -47,7 +47,74 @@ For shark attacks, the date, year, and time shows when the incident happened. Th
 
 After integration with the other two datasets, new columns were added like standardized date. From the temperature dataset, monthly temperature from the nearest station within 100 km, which was 3,454 records, were integrated. The integration added columns for temperature station ID, temperature station distance (km), month temperature (C), temperature anomaly (C), and temperature baseline years. The hurricane data, pulled from storms within 500 km and 7 days of the incident and found for 203 of 3,399 records checked, added columns for storm nearby, storm count, nearest storm ID, nearest storm name, storm distance (km), storm days from attack, storm wind (kt), and storm category.
 
-<!-- Add data dictionary. -->
+### Integrated Shark Attack Dataset Dictionary
+
+File: `shark_attacks_integrated.tsv` (4,728 rows, 40 columns, one row per incident)
+
+#### Original incident fields
+
+| Column | Type | Description |
+|---|---|---|
+| Date | Text | Incident date as written in the source |
+| Year | Text | Year of incident; 0000 means unknown |
+| Type | Category | Unprovoked, Provoked, Invalid, Watercraft, Sea Disaster, Questionable, and others |
+| Country | Category | Usa, Australia, or South Africa |
+| State | Text | State, province, or area |
+| Location | Text | Place of the incident |
+| Location + State | Text | Combined location from earlier cleaning |
+| Activity | Text | What the person was doing |
+| Name | Text | Person or vessel name (personal information) |
+| Sex | Category | Mostly M or F |
+| Age | Text | Mostly numbers, with some free text |
+| Injury | Text | Description of injuries |
+| Fatal Y/N | Category | Mostly Y or N, with some variants and UNKNOWN |
+| Time | Text | Time of day, in several formats |
+| Species | Text | Shark species or size |
+| Source | Text | Who reported the incident |
+
+#### Location fields
+
+| Column | Type | Description |
+|---|---|---|
+| Geo Matched Place | Text | Place returned by OpenStreetMap Nominatim |
+| Geo Latitude | Decimal degrees | Latitude of the matched place |
+| Geo Longitude | Decimal degrees | Longitude of the matched place |
+| Geo Source | Text | Geocoding service used |
+| Geo Confidence | Category | high, medium, or low |
+| Nearest City | Text | Closest city or town, from GeoNames |
+| Distance to City (mi) | Number (miles) | Distance to that city |
+| Nearest City Wikidata QID | Identifier | Wikidata ID of that city |
+| City Match Flag | Category | ok, qid_fallback, no_qid, remote, or remote_small_town |
+
+#### Date fields
+
+| Column | Type | Description |
+|---|---|---|
+| Event Date | ISO 8601 date | YYYY-MM-DD, YYYY-MM, or YYYY, depending on what is known |
+| Date Precision | Category | day, month, year, reported, or unknown; may add "(year conflict)" |
+
+#### Temperature fields
+
+| Column | Type | Description |
+|---|---|---|
+| Temp Station ID | Identifier | Nearest station within 100 km with data for that month |
+| Temp Station Distance (km) | Number (km) | Distance to that station |
+| Month Temp (C) | Number (°C) | Average air temperature for the incident month |
+| Temp Anomaly (C) | Number (°C) | Difference from the station's average for that calendar month |
+| Temp Baseline Years | Integer | Years in that average; an anomaly needs at least 10 |
+
+#### Tropical cyclone fields
+
+| Column | Type | Description |
+|---|---|---|
+| Storm Nearby | Y/N | Whether a storm was within 500 km and 7 days |
+| Storm Count | Integer | Number of different storms in that window |
+| Nearest Storm ID | Identifier | ID (SID) of the closest storm |
+| Nearest Storm Name | Text | Name of that storm, if it has one |
+| Storm Distance (km) | Number (km) | Distance to its closest track point |
+| Storm Days From Attack | Integer (days) | Storm date minus attack date; negative means before the attack |
+| Storm Wind (kt) | Number (knots) | Wind speed at that point, if recorded |
+| Storm Category | Text | Intensity label, such as Tropical Storm or Cat 1 |
 
 ### Temperature Dataset
 
@@ -57,7 +124,18 @@ This dataset allows us to compare temperature patterns with shark attack records
 
 Within this dataset, there is a column for station ID to specify which of the three countries, nearest city to the station, latitude and longitude to match to the other datasets, calendar year, and twelve months of average monthly temperature in degrees Celsius, which is used in integration with the other datasets. 
 
-<!-- Add file links, and documentation. -->
+### Temperature Input Dataset Dictionary
+
+558,396 rows; one row per station per year
+
+| Column | Type | Description |
+|---|---|---|
+| STATION_ID | Identifier | Station code; US = United States, AS = Australia, SF = South Africa |
+| nearest_city | Text | City label supplied with the file; sometimes wrong |
+| LAT | Decimal degrees | Station latitude |
+| LON | Decimal degrees | Station longitude |
+| YEAR | Integer | Calendar year |
+| JAN to DEC | Number (°C) | Twelve columns of monthly average temperature |
 
 ### Tropical Cyclone Dataset
 
@@ -69,7 +147,23 @@ The final dataset has 45,157 track points and 11 columns, covering 3,938 unique 
 
 The columns include the unique storm identification, storm season, date and time of the observation in ISO time, ocean basin code, latitude and longitude of the storm position, wind speed in knots, Saffir-Simpson intensity code and its label, and the distance of the storm to land in kilometers.
 
-<!-- Add file links, and documentation. -->
+### Tropical Cyclone Input Dataset Dictionary
+
+45,157 rows; one row per storm track point
+
+| Column | Type | Description |
+|---|---|---|
+| SID | Identifier | Storm ID |
+| SEASON | Integer | Storm season, not always the calendar year |
+| NAME | Text | Storm name; often blank |
+| ISO_TIME | ISO 8601 (UTC) | Time of the observation |
+| BASIN | Code | Ocean basin: NA, EP, WP, NI, SI, SP, or SA |
+| LAT | Decimal degrees | Storm latitude |
+| LON | Decimal degrees | Storm longitude |
+| USA_WIND | Number (knots) | Wind speed; often blank |
+| USA_SSHS | Integer code | Saffir-Simpson intensity code |
+| SSHS_LABEL | Text | Label for that code |
+| DIST2LAND | Number (km) | Distance to land; 0 in every row of this file |
 
 ### Data Integration
 
@@ -314,7 +408,8 @@ The scripts require pandas, NumPy, and Matplotlib and are designed to run sequen
 
 ## References
 
-- The Global Shark Attack File was found at https://www.sharkattackfile.net/incidentlog.htm. Since the beginning of this project, the domain has expired and the original dataset is not active. The original dataset was downloaded and is available within the repo. The script pulls an outdated public version of the shark attack data. 
+- The Global Shark Attack File was found at https://www.sharkattackfile.net/incidentlog.htm. Since the beginning of this project, the domain has expired and the original dataset is not active. The original dataset was downloaded and is available within the repo. The script pulls an outdated public version of the shark attack data.
+- NEED TO INCLUDE BOTH LINKS
 
   
 ### Datasets
