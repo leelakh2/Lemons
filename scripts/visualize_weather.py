@@ -16,7 +16,7 @@ def read_table(input_dir, name):
     return pd.read_csv(input_dir / f"{name}.csv", index_col=0)
 
 
-def finish(ax, output_dir, name, title, xlabel, ylabel):
+def finish(., output_dir, name, title, xlabel, ylabel):
     """Label, style, save and close a figure."""
     ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
     ax.grid(axis="y", alpha=0.2)
@@ -90,7 +90,7 @@ temperature_correlations = (
 )
 
 ax = temperature_correlations.plot.bar(rot=0, figsize=(9, 5))
-ax.set_ylim(-0.1, 0.1)
+ax.set_ylim(-1, 1)
 ax.axhline(0, color="black", linewidth=0.8)
 finish(
     ax, output_dir, "temperature_correlations",
@@ -148,7 +148,7 @@ if not wind_correlations.empty:
         rot=0, figsize=(8, 5)
     )
     ax.axhline(0, color="black", linewidth=0.8)
-    ax.set_ylim(-0.1, 0.1)
+    ax.set_ylim(-1, 1)
     finish(
         ax, output_dir, "storm_intensity",
         "Storm wind speed and incident frequency", "Country", "Pearson correlation",
