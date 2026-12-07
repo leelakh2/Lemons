@@ -255,7 +255,9 @@ The shark attack dataset was cleaned using OpenRefine. Unnecessary columns were 
 
 The dataset was narrowed to the United States, Australia, and South Africa. Specific beaches and smaller towns were matched to nearby or encompassing cities where appropriate to make integration with the other datasets more manageable.
 
-<!-- Add final cleaning operations and links to scripts and OpenRefine history. -->
+[Shark Data Processing Script](scripts/process_shark.py)  
+[Original Shark Data OpenRefine History](shark-original-openrefine.json)  
+[Optimized Shark Data OpenRefine History](openrefine/shark-data-cleaned-history.json)  
 
 ### Temperature Data
 
@@ -265,7 +267,9 @@ Each of the 13,288 weather stations identified during the interim stage was matc
 
 Missing temperature values were left blank to avoid introducing estimated data.
 
-<!-- Add final cleaning operations and links to scripts and OpenRefine history. -->
+[Temperature Data Processing Script](scripts/process_temp.py)  
+[Weather Station to City Script](scripts/temp_stations_to_cities.py)  
+[Temperature Data OpenRefine History](openrefine/openrefine_history_ghcnm.json)  
 
 ### Tropical Cyclone Data
 
@@ -273,7 +277,8 @@ The tropical cyclone dataset was filtered to include records from 1945 onward an
 
 The processing script was updated to ensure that NA, which represents the North Atlantic basin, was not incorrectly interpreted as a missing value. Missing storm names and wind speed values were retained as null values.
 
-<!-- Describe the final city matching process, geographic filters, cleaning operations, and relevant scripts. -->
+[Hurricane Data Processing Script](scripts/process_hurricane.py)  
+[Hurricane Data OpenRefine History](openrefine/hurricane-data-cleaned-history.json)
 
 
 ## Findings
