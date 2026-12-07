@@ -118,24 +118,35 @@ File: `shark_attacks_integrated.tsv` (4,728 rows, 40 columns, one row per incide
 
 ### Temperature Dataset
 
-The second dataset is NOAA's Global Historical Climatology Network - Monthly (GHCN-M) dataset. It contains monthly average temperatures recorded at weather stations around the world. We filtered the data to include records from 1945 onward and stations within the three countries selected for our project.
+The second dataset is NOAA's Global Historical Climatology Network - Monthly (GHCN-M) dataset. It contains monthly average temperatures recorded at weather stations around the world. We filtered the data to include records from 1945 onward and stations within the three countries selected for our project. We used Version 4 (v4.0.1.20261010) of the quality-controlled, adjusted monthly mean temperature data, downloaded from [NOAA NCEI](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-monthly) on October 11, 2026.
 
-This dataset allows us to compare temperature patterns with shark attack records using geographic location and time. The final dataset has 558,396 rows and 17 columns, with one row per station per year, covering 13,288 stations from January 1945 to September 2026. United States stations supply 499,717 rows, Australian stations 51,280, and South African stations 7,399. About 9.0% of monthly values are missing.
+This dataset allows us to compare temperature patterns with shark attack records using geographic location and time. The final dataset has 558,396 rows and 17 columns, with one row per station per year, covering 13,288 stations from January 1945 to September 2026. United States stations supply 499,717 rows, Australian stations 51,280, and South African stations 7,399. About 9.0% of monthly values are missing. Because of its size, the final dataset (`ghcnm_final.csv`) and the raw NOAA file (`ghcnm.raw.gz`) are stored on [Box](https://uofi.box.com/s/mcu4so2eichb89l64kzj2dxijtbvcpko).
 
-Within this dataset, there is a column for station ID to specify which of the three countries, nearest city to the station, latitude and longitude to match to the other datasets, calendar year, and twelve months of average monthly temperature in degrees Celsius, which is used in integration with the other datasets. 
+Within this dataset, there is a column for station ID, which begins with a code for one of the three countries, the station's latitude and longitude, the calendar year, and twelve months of average monthly temperature in degrees Celsius. Each station was also matched to its nearest city using city coordinates from Wikidata, and the full matching results, including each city's Wikidata identifier and distance from the station, are saved in [stations_cities.csv](data/proessed/stations_cities.csv). The GHCN-M data is produced by NOAA and is in the public domain, and the Wikidata city data is available under CC0.
 
 ### Temperature Input Dataset Dictionary
 
-558,396 rows; one row per station per year
+File: `ghcnm_final.csv` (558,396 rows, 17 columns, one row per station per year)
 
 | Column | Type | Description |
 |---|---|---|
 | STATION_ID | Identifier | Station code; US = United States, AS = Australia, SF = South Africa |
-| nearest_city | Text | City label supplied with the file; sometimes wrong |
+| nearest_city | Text | Nearest Wikidata city, matched by distance; may be far away for remote stations |
 | LAT | Decimal degrees | Station latitude |
 | LON | Decimal degrees | Station longitude |
 | YEAR | Integer | Calendar year |
 | JAN to DEC | Number (°C) | Twelve columns of monthly average temperature |
+
+File: `stations_cities.csv` (13,288 rows, one row per station)
+
+| Column | Type | Description |
+|---|---|---|
+| STATION_ID | Identifier | Station code |
+| LAT | Decimal degrees | Station latitude |
+| LON | Decimal degrees | Station longitude |
+| nearest_city | Text | Name of the nearest Wikidata city |
+| city_qid | Identifier | Wikidata ID of that city |
+| distance_km | Number (km) | Distance from the station to that city |
 
 ### Tropical Cyclone Dataset
 
