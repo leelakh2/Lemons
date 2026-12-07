@@ -325,6 +325,12 @@ Our complete [numerical results](results/analysis/) and [visualizations](results
 
 One of the main lessons from this project was the importance of standardizing data before attempting to integrate multiple datasets. Although all three datasets contain geographic and temporal information, differences in how these attributes are represented made the integration process more complex than we originally expected.
 
+We also learned that it is important to test how well datasets will connect before building the full workflow. Our final analysis was limited by how many records could be matched across sources. If we had tested the matching rules on a small sample earlier, we could have found coverage problems sooner and adjusted our approach, such as changing distance limits or choosing different source files. 
+
+Another lesson was to reduce data to the level needed for each step before processing it. For example, the temperature data has one row per station per year, but location matching only needs to happen once per station. Matching 13,288 unique stations instead of 558,396 rows made the process much faster. Looking up every row through Wikidata one at a time would have taken days and risked being blocked by the service.
+
+Finally, we learned that online data sources can change or disappear. The Global Shark Attack File website became unavailable during our project, and Wikidata is edited continuously, so the same query may return different results in the future. Saving copies of the data we used, recording when it was downloaded, and storing checksums are necessary for others to reproduce our results.
+
 ### Potential Future Improvements
 
 Future work could expand the geographic scope beyond the United States, Australia, and South Africa. Including additional countries would provide a broader understanding of how shark attacks and weather patterns are related across different regions.
