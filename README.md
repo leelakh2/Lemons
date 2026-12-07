@@ -27,13 +27,14 @@ We decided to narrow our project to the United States, Australia, and South Afri
 
 This change allowed us to focus more on data quality, cleaning, and integration while still exploring our original research question. However, our findings are limited to these three countries and should not be interpreted as representative of shark attacks globally.
 
+
 ### Summary of Findings
 
-Our analysis showed that there was not a strong or consistent relationship between temperature, tropical cyclone activity, and recorded shark incidents across the three countries. The regional analysis included 19,200 monthly observations across 20 geographic regions, with 113 recorded shark incidents between 1945 and 2024. Although there were differences in the number of incidents across countries and months, the correlations between temperature and shark incident frequency were relatively close to zero. Storm activity and wind speed also did not show a consistent relationship with the number of incidents.
+Our analysis included 3,523 recorded shark incidents across the United States, Australia, and South Africa between 1945 and 2024. We found weak positive relationships between average monthly temperatures and shark incident frequency across all three countries, with the strongest correlation occurring in the United States. Temperature anomalies showed considerably weaker relationships.
 
-One of the biggest limitations of our analysis was the availability of geographic information needed to integrate the datasets. Of the 243 individual shark incident records, only 37 could be matched with temperature measurements. Additionally, none of the 38 records that could be checked for nearby storms had a qualifying storm match.
+We also found that region-months with recorded tropical cyclone activity had higher average incident counts in both Australia and the United States. However, storm intensity showed very little correlation with incident frequency, and storm activity did not have a consistent relationship with attack severity.
 
-While our results do not provide enough evidence to determine whether weather patterns influence shark behavior, they highlight how differences in data quality, completeness, and geographic coverage can affect the conclusions drawn from an analysis.
+Although our results suggest that certain weather patterns may be associated with shark incident frequency, other factors, such as seasonal differences in human activity and the amount of time people spend in the water, may also influence these patterns. Missing weather measurements, geographic uncertainty, and differences in historical reporting also limited our analysis. Therefore, our findings demonstrate associations rather than establish a direct causal relationship between weather conditions and shark attacks.
 
 ## Data Profile
 
@@ -279,56 +280,59 @@ The processing script was updated to ensure that NA, which represents the North 
 
 ### Analysis Methodology
 
-We conducted our analysis using the [regional monthly dataset](results/region_month_frequency.csv) and the [individual integrated shark attack dataset](results/shark_attacks_integrated.csv). The regional dataset connects the three original datasets using country, state or province, year, and month. We focused on 1945 through 2024 because the available data for 2025 does not cover the entire year.
+We conducted our analysis using the [regional monthly dataset](results/region_month_frequency.csv) and the [individual integrated shark attack dataset](results/shark_attacks_integrated.csv). We focused on 1945 through 2024 to maintain complete calendar years and avoid gaps in the more recent tropical cyclone data.
 
-We used Python and pandas to calculate descriptive statistics, compare incident frequencies, and calculate Pearson correlation coefficients. We also used Matplotlib to visualize our results. The code used for these steps can be found in our [analysis script](scripts/analyze_weather.py) and [visualization script](scripts/visualize_weather.py).
-
-The regional incident counts include all eligible incident classifications rather than only provoked and unprovoked attacks. Temperature measurements represent monthly air temperatures from land-based weather stations rather than ocean temperatures. Missing temperature and wind speed measurements were excluded from their respective correlation calculations. These limitations were taken into consideration when interpreting our results.
+We used Python and pandas to calculate descriptive statistics, compare incident frequencies, and calculate Pearson correlation coefficients. Matplotlib was used to visualize our results. Missing weather measurements were excluded from their respective calculations. Our [analysis script](scripts/analyze_weather.py) and [visualization script](scripts/visualize_weather.py) document these steps.
 
 ### Shark Attack Trends
 
-Our regional analysis included 19,200 region-month observations across 20 geographic regions, containing a total of 113 recorded shark incidents. The United States had the highest number of recorded incidents with 51, followed by South Africa with 40 and Australia with 22.
+Our regional analysis included 3,523 recorded shark incidents between 1945 and 2024, of which 2,715 were unprovoked. The United States had the highest number of recorded incidents with 2,115, followed by Australia with 932 and South Africa with 476.
 
 ![Shark incidents by country](results/visualizations/country_counts.png)
 
-We also found differences in monthly incident patterns across the three countries. The United States recorded the most incidents in July, while South Africa recorded the most in January. Australia had the highest number of incidents in both April and December. These differences could be related to seasonal weather patterns and differences in human activity.
+Monthly incident patterns also differed across countries. The United States recorded the most incidents in July, while Australia and South Africa recorded the most in January. These patterns align with the summer months in their respective hemispheres and may be related to warmer weather and increased human activity in the water.
 
 ![Monthly shark incident patterns](results/visualizations/monthly_counts.png)
 
 ### Relationship Between Temperature and Shark Attacks
 
-We calculated correlations between average monthly temperatures and shark incident frequency for each country. Australia and South Africa both had correlations of approximately 0.050, while the United States had a correlation of 0.044. Temperature anomaly correlations ranged from approximately -0.003 to 0.024.
+Average monthly temperature had a positive but weak correlation with shark incident frequency in all three countries. The correlations were 0.108 in Australia, 0.112 in South Africa, and 0.188 in the United States.
 
-Since these values were close to zero, we did not find a strong linear relationship between temperature and shark incident frequency.
+Temperature anomaly correlations were considerably weaker, ranging from 0.016 to 0.037. This suggests that regular seasonal temperature patterns may be more closely associated with incident frequency than deviations from typical temperatures.
 
 ![Temperature correlations](results/visualizations/temperature_correlations.png)
 
+![Incidents by temperature range](results/visualizations/temperature_ranges.png)
+
 ### Relationship Between Tropical Cyclones and Shark Attacks
 
-In the United States, the average number of incidents per region-month increased from 0.0040 without recorded storms to 0.0054 with recorded storms. Australia showed a slight decrease from 0.0058 to 0.0050. South Africa only had four region-months with recorded storms, which limited our ability to make a meaningful comparison.
-
-Storm wind speed also showed weak correlations with incident frequency, with values of 0.056 for Australia and -0.031 for the United States.
+In Australia, the average number of incidents per region-month increased from 0.134 without recorded storms to 0.193 with recorded storms. In the United States, the average increased from 0.065 to 0.319. South Africa was excluded from the comparison graph because only four region-months contained recorded storms.
 
 ![Storm activity and shark incidents](results/visualizations/storm_activity.png)
 
+Storm intensity, measured using maximum recorded wind speed, showed very little linear relationship with incident frequency. The correlations were -0.048 in Australia and 0.046 in the United States. South Africa did not have usable wind speed observations for this calculation.
+
+![Storm intensity correlations](results/visualizations/storm_intensity.png)
+
 ### Weather Patterns and Shark Attack Severity
 
-Approximately 17.6% of recorded incidents in the United States, 17.5% in South Africa, and 4.5% in Australia were classified as fatal. These percentages use all recorded incidents as the denominator.
-
-Only 29 provoked or unprovoked attacks had both matched temperature measurements and known fatality outcomes within our selected time period. Additionally, only six incidents occurred during region-months with recorded storms. These small sample sizes made it difficult to determine whether weather conditions were associated with attack severity.
+Approximately 13.0% of recorded incidents in Australia, 12.8% in South Africa, and 4.3% in the United States were classified as fatal. These percentages use all recorded incidents as the denominator.
 
 ![Fatal incident percentages](results/visualizations/fatality_percentage.png)
 
+Among the 2,882 provoked and unprovoked attacks with matched temperatures and known fatality outcomes, fatal attacks were associated with lower average temperatures across all three countries. However, these differences alone do not establish that temperature influences attack severity.
+
+The percentage of incidents classified as fatal during region-months with recorded storms increased from 12.4% to 17.6% in Australia but decreased from 4.8% to 2.3% in the United States. This shows that storm activity did not have a consistent relationship with incident severity.
+
 ### Interpretation of Results
 
-Overall, we did not find a strong or consistent relationship between weather patterns and shark incidents. However, one of our biggest limitations was the amount of data that could be successfully integrated. Of the 243 individual records, only 37 were matched with temperature data, and none of the 38 records checked for nearby storms had a qualifying match.
+Overall, our analysis identified weak positive relationships between average temperature and shark incident frequency, while storm activity showed differences across countries. However, temperature anomalies, storm intensity, and attack severity did not show strong or consistent relationships.
 
-These findings do not necessarily mean that weather has no effect on shark behavior. Instead, they show how limitations in data quality and availability can affect our ability to answer a research question.
+Factors such as beach attendance, seasonal human activity, geographic differences, and historical reporting practices may also influence our results. Additionally, our temperature measurements represent land-based air temperatures rather than ocean temperatures. Therefore, our findings demonstrate associations rather than establish that weather directly causes changes in shark behavior.
 
 ![Integration coverage](results/visualizations/integration_coverage.png)
 
 Our complete [numerical results](results/analysis/) and [visualizations](results/visualizations/) are available in the repository.
-
 
 ## Future Work
 
@@ -336,7 +340,7 @@ Our complete [numerical results](results/analysis/) and [visualizations](results
 
 One of the main lessons from this project was the importance of standardizing data before attempting to integrate multiple datasets. Although all three datasets contain geographic and temporal information, differences in how these attributes are represented made the integration process more complex than we originally expected.
 
-We also learned that it is important to test how well datasets will connect before building the full workflow. Our final analysis was limited by how many records could be matched across sources. If we had tested the matching rules on a small sample earlier, we could have found coverage problems sooner and adjusted our approach, such as changing distance limits or choosing different source files. 
+We also learned the importance of testing the entire workflow and checking the results at each stage. During our final workflow testing, we discovered that our integrated shark attack dataset contained significantly fewer records than intended. Correcting this issue changed our analysis results and allowed us to identify patterns that were not noticeable in the smaller dataset. This showed us how important it is to verify record counts, integration coverage, and intermediate results before drawing conclusions from the final analysis. 
 
 Another lesson was to reduce data to the level needed for each step before processing it. For example, the temperature data has one row per station per year, but location matching only needs to happen once per station. Matching 13,288 unique stations instead of 558,396 rows made the process much faster. Looking up every row through Wikidata one at a time would have taken days and risked being blocked by the service.
 
@@ -394,6 +398,14 @@ An unexpected challenge was that the original Global Shark Attack File website b
 
 We also organized our repository into separate folders and created individual scripts for data processing, integration, analysis, and visualization. By preserving our OpenRefine operation histories and documenting our workflow, we made it easier for others to understand and reproduce our work. However, differences between the available versions of the original shark attack dataset remain a limitation.
 
+
+### Workflow Testing and Debugging
+
+Another challenge we encountered was testing the automated workflow. During testing, we discovered a bug that caused the integrated shark attack dataset to contain significantly fewer records than intended. This affected our initial analysis and visualizations. We corrected the issue and reran the workflow, which allowed us to generate results using a much larger dataset.
+
+We also experienced long processing times when performing Wikidata lookups through OpenRefine. To address this, we reused the existing Wikidata lookup datasets while preserving the original OpenRefine operation history. This made the workflow more efficient while maintaining documentation of how the data was originally obtained.
+
+After regenerating the visualizations, we noticed that the original axis limits on the correlation graphs were cutting off some of the updated values. We adjusted the axis limits to range from -1 to 1, which represents the full range of possible Pearson correlation coefficients.
 
 ## Reproducing
 
