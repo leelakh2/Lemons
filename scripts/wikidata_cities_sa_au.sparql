@@ -1,0 +1,18 @@
+# Wikidata query: cities and towns in South Africa and Australia with coordinates
+# Endpoint: https://query.wikidata.org (or https://qlever.dev/wikidata)
+# Retrieved: November 15, 2026 -> saved as data/cities_sa_au.csv
+# Q258 = South Africa, Q408 = Australia
+# Q515 = city, Q3957 = town
+
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?city ?cityLabel ?coord WHERE {
+  VALUES ?country { wd:Q258 wd:Q408 }
+  VALUES ?type { wd:Q515 wd:Q3957 }
+  ?city wdt:P31 ?type ;
+        wdt:P17 ?country ;
+        wdt:P625 ?coord ;
+        rdfs:label ?cityLabel .
+  FILTER(LANG(?cityLabel) = "en")
+}
