@@ -1,0 +1,46 @@
+rule run_all:
+    input:
+        "data/processed/hurricane-data-processed.csv",
+        "data/processed/Shark-Attack-Data-Processed.csv",
+        "data/processed/station_cities.csv",
+        "data/processed/temp-data-processed.csv"
+
+rule download_hurricane_data:
+    output: 
+        "data/raw/hurricane-data-raw.csv"
+    shell:
+        "python scripts/download_hurricane.py"
+
+rule process_hurricane_data:
+    input:
+        "data/raw/hurricane-data-raw.csv"
+    output:
+        "data/processed/hurricane-data-processed.csv"
+    shell:
+        "python scripts/process_hurricane.py"
+
+rule process_shark_data:
+    input:
+        "data/raw/GSAF5.xls"
+    output:
+        "data/processed/Shark-Attack-Data-Processed.csv"
+    shell:
+        "python scripts/shark_preprocess_v2.py"
+
+rule process_weather_data:
+    input:
+        "data/raw/ghcnm.raw.gz"
+    output:
+        "data/processed/temp-data-processed.csv"
+    shell:
+        "python scripts/process_temp.py"
+
+rule weather_stations_to_cities:
+    input:
+        "data/raw/stations.csv",
+        "data/raw/cities_us.csv",
+        "data/raw/cities_sa_au.csv"
+    output:
+        "data/processed/station_cities.csv"
+    shell:
+        "python scripts/temp_stations_to_cities.py"

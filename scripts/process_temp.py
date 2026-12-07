@@ -8,7 +8,10 @@ output_file = "data/processed/temp-data-processed.csv"
 DAT_NAME = "./ghcnm.v4.0.1.20261010/ghcnm.tavg.v4.0.1.20261010.qcf.dat"
 INV_NAME = "./ghcnm.v4.0.1.20261010/ghcnm.tavg.v4.0.1.20261010.qcf.inv"
 
+KEEP_PREFIXES = ("US", "AS", "SF")
+
 os.makedirs("results", exist_ok=True)
+os.makedirs(os.path.dirname(output_file), exist_ok=True)
 
 tar = tarfile.open(raw_file, "r:gz")
 input_data = tar.extractfile(DAT_NAME)
@@ -24,6 +27,8 @@ stations = pd.read_fwf(
     names=["STATION_ID", "LAT", "LON"]
 )
 
+stations = stations[stations["STATION_ID"].str.startswith(KEEP_PREFIXES)]
+
 # Keep stations between 60S and 60N (where shark attacks and hurricanes occur)
 stations = stations[(stations["LAT"] >= -60) & (stations["LAT"] <= 60)]
 stations["LAT"] = stations["LAT"].round(2)
@@ -37,7 +42,7 @@ df = pd.read_fwf(
 )
 
 # Keep only 1945-present
-df = df[df["YEAR"] >= 1945]
+df = df[df["STATION_ID"].str.startswith(KEEP_PREFIXES) & (df["YEAR"] >= 1945)].copy()
 
 # -9999 means missing; convert hundredths of a degree to °C (1 decimal)
 for m in months:

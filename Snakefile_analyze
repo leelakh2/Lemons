@@ -1,0 +1,64 @@
+rule run_all:
+    input:
+        "results/visualizations/country_counts.png",
+        "results/visualizations/decade_counts.png",
+        "results/visualizations/fatality_percentage.png",
+        "results/visualizations/integration_coverage.png",
+        "results/visualizations/monthly_counts.png",
+        "results/visualizations/storm_activity.png",
+        "results/visualizations/storm_intensity.png",
+        "results/visualizations/temperature_correlations.png",
+        "results/visualizations/temperature_ranges.png"
+
+rule integrate:
+    input:
+        "data/cleaned/hurricane-data-cleaned.csv",
+        "data/cleaned/Shark-Attack-Data-Cleaned.csv",
+        "data/cleaned/temp-data-cleaned.csv",
+        "data/places/places_qid.tsv",
+        "data/places/tier2_places_qid.tsv"
+    output:
+        "results/region_month_frequency.csv",
+        "results/shark_attacks_integrated.csv",
+        "results/summary.json"
+    shell:
+        "python scripts/integrate.py"
+
+rule analyze:
+    input:
+        "results/region_month_frequency.csv",
+        "results/shark_attacks_integrated.csv"
+    output:
+        "results/analysis/country_summary.csv",
+        "results/analysis/annual_counts.csv",
+        "results/analysis/monthly_counts.csv",
+        "results/analysis/correlations.csv",
+        "results/analysis/temperature_ranges.csv",
+        "results/analysis/storm_summary.csv",
+        "results/analysis/individual_temperature_severity.csv",
+        "results/analysis/integration_coverage.csv",
+        "results/analysis/regional_missing_values.csv",
+    shell:
+        "python scripts/analyze_weather.py"
+
+rule visualize:
+    input:
+        "results/analysis/country_summary.csv",
+        "results/analysis/annual_counts.csv",
+        "results/analysis/monthly_counts.csv",
+        "results/analysis/correlations.csv",
+        "results/analysis/temperature_ranges.csv",
+        "results/analysis/storm_summary.csv",
+        "results/analysis/integration_coverage.csv"
+    output:
+        "results/visualizations/country_counts.png",
+        "results/visualizations/decade_counts.png",
+        "results/visualizations/fatality_percentage.png",
+        "results/visualizations/integration_coverage.png",
+        "results/visualizations/monthly_counts.png",
+        "results/visualizations/storm_activity.png",
+        "results/visualizations/storm_intensity.png",
+        "results/visualizations/temperature_correlations.png",
+        "results/visualizations/temperature_ranges.png"
+    shell:
+        "python scripts/visualize_weather.py"
