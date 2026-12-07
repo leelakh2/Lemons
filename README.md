@@ -181,7 +181,7 @@ The columns include the unique storm identification, storm season, date and time
 
 The three datasets are connected through geographic location and time. Because the datasets record location information differently, we used Wikidata city identifiers to help standardize place names.
 
-To prepare the shark data, we geocoded free text locations with OpenStreetMap's Nominatim service which gave coordinates for 4,533 of 4,728 records. Using GeoNames, we found the nearest city or town to each point and matched it to a Wikidata identifier in OpenRefine. We also converted the many date formates into a standard date and recorded whetehr it was exact to the day, month, or year.
+To prepare the shark data, we geocoded free text locations with OpenStreetMap's Nominatim service which gave coordinates for 4,533 of 4,728 records. Using GeoNames, we found the nearest city or town to each point and matched it to a Wikidata identifier in OpenRefine. We also converted the many date formats into a standard date and recorded whether it was exact to the day, month, or year.
 
 The datasets don't share an ID, so we built keys from the place and time that were recorded in each dataset. For temperature, each attack is matched to the nearest station within 100 km that has a reading for the same month and year. For cyclones, each attack is matched to storm track points within 500 km and within 7 days of the attack date. Distances are great-circle distances that were calculated from the coordinates. The Wikidata identifiers describe the location but were not used as the join key.
 
@@ -205,7 +205,7 @@ The cyclone data, IBTrACS, is published by NOAA and is openly available. Our cop
 
 OpenStreetMap is under the Open Database License, which requires attribution and can required shared derived databases to use the same license. Wikidata is under public domain, and GeoNames requires attribution. 
 
-Shark attack records include the names, ages, sex, injuries, and deaths of attack victims. Even when drawn from public reports, this is sensitive and some people involved could be minors or have living relatives. Names were not focused on in our analysis and the names could be removed before sharing the data for privacy concerns.  
+Shark attack records include the names, ages, sex, injuries, and deaths of attack victims. Even when drawn from public reports, this is sensitive and some people involved could be minors or have living relatives. Names were not focused on in our analysis and the names could be removed before sharing the data to lower the risk of privacy concerns.  
 
 Reporting has varied across time and countries, so some of the shark attacks in older or remote incidents may be underrepresented or include missing data. Attack counts also depend on population, tourism, and time spent in the water. Temperature is a monthly land-station average, not the water temperature at the time of the attack. Our results can show associations but not causes, and should not be used on their own to judge beach safety. 
 
@@ -233,7 +233,7 @@ We did not estimate or fill in any missing measurements. Records with incomplete
 
 All three datasets contain historical information, and our project focuses on records from 1945 onward. Because the datasets were collected over an extended period, the availability and completeness of records may differ across years.
 
-The shark attack data has historical records from 1945-2026 with no clear update schedule because it depends on when a shark attack occurs and is recorded. The file was acquired on September 1, 2026. The temperature dataset has records from January 1945 to September 2026. It updates monthly and was acquired on October 11, 2026. Tropical cyclone data is recorded from January 13, 1945 to January 2, 2026 and updated at least twice a week. This data was acquired in September 2026. 
+The shark attack data has historical records from 1945-2026 with no clear update schedule because it depends on when a shark attack occurs and is recorded. The file was acquired on September 1, 2026. The temperature dataset has records from January 1945 to September 2026. It updates monthly and was acquired on October 11, 2026. Tropical cyclone data is recorded from January 13, 1945 to January 2, 2026 and updated at least twice a week. This data was acquired on September 13, 2026. 
 
 The number of temperature stations reporting rose from 4,318 in 1945 to 7,884 in 2000. Temperature matching was weaker for older attacks, so records from the 2020s had a higher match rate than from the 1940s. Recent records can also be incomplete. The shark data has 30 attacks in 2024, 46 in 2025, and 36 in 2026 compared with 70 or more a year from 2019 to 2023. The cyclone data has no observations for January to April 2025, and 2025 has much fewer observations than earlier years. 
 
