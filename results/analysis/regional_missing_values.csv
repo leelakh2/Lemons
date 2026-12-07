@@ -7,8 +7,8 @@ month_start,0
 attack_count,0
 unprovoked_count,0
 fatal_count,0
-mean_temp_c,960
-mean_temp_anomaly_c,960
+mean_temp_c,3848
+mean_temp_anomaly_c,3848
 temp_station_count,0
 storm_count,0
-max_storm_wind_kt,18238
+max_storm_wind_kt,36881

@@ -1,10 +1,10 @@
 country,variable,observations,incidents,correlation
-Australia,mean_temp_c,3840,22,0.0498681640934818
-Australia,mean_temp_anomaly_c,3840,22,-0.003471381688480401
-Australia,max_storm_wind_kt,224,2,0.0555100954629305
-South Africa,mean_temp_c,2880,40,0.04980142569345833
-South Africa,mean_temp_anomaly_c,2880,40,0.023939268361963736
+Australia,mean_temp_c,6720,932,0.10841199600498283
+Australia,mean_temp_anomaly_c,6720,932,0.03692505138585363
+Australia,max_storm_wind_kt,297,71,-0.04839440360003413
+South Africa,mean_temp_c,3832,476,0.11180206491600245
+South Africa,mean_temp_anomaly_c,3832,476,0.023640295937448125
 South Africa,max_storm_wind_kt,0,0,
-United States,mean_temp_c,11520,48,0.0435412649332718
-United States,mean_temp_anomaly_c,11520,48,0.0025763698610250744
-United States,max_storm_wind_kt,738,4,-0.03057323274691067
+United States,mean_temp_c,24000,2099,0.18763726884799115
+United States,mean_temp_anomaly_c,24000,2099,0.016313406652841415
+United States,max_storm_wind_kt,1222,397,0.04584380403126937

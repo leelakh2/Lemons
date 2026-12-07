@@ -25,7 +25,7 @@ rule process_shark_data:
     output:
         "data/processed/Shark-Attack-Data-Processed.csv"
     shell:
-        "python scripts/shark_preprocess_v2.py"
+        "python scripts/process_shark.py"
 
 rule process_weather_data:
     input:
