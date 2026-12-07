@@ -27,13 +27,14 @@ We decided to narrow our project to the United States, Australia, and South Afri
 
 This change allowed us to focus more on data quality, cleaning, and integration while still exploring our original research question. However, our findings are limited to these three countries and should not be interpreted as representative of shark attacks globally.
 
+
 ### Summary of Findings
 
-Our analysis included 3,523 recorded shark incidents across the United States, Australia, and South Africa between 1945 and 2024. We found a positive relationship between average monthly temperatures and shark incident frequency across all three countries, although temperature anomalies showed much weaker relationships. We also found that the average number of recorded incidents was higher during region-months with recorded tropical cyclone activity in both Australia and the United States.
+Our analysis included 3,523 recorded shark incidents across the United States, Australia, and South Africa between 1945 and 2024. We found weak positive relationships between average monthly temperatures and shark incident frequency across all three countries, with the strongest correlation occurring in the United States. Temperature anomalies showed considerably weaker relationships.
 
-The integration process successfully matched 3,457 of the 4,734 individual shark incident records with temperature measurements. Of the 3,399 records that could be checked for nearby storms, 365 had a qualifying storm match.
+We also found that region-months with recorded tropical cyclone activity had higher average incident counts in both Australia and the United States. However, storm intensity showed very little correlation with incident frequency, and storm activity did not have a consistent relationship with attack severity.
 
-Although these findings suggest that weather patterns may be associated with shark incident frequency, other factors, such as seasonal differences in human activity and the amount of time people spend in the water, may also influence these patterns. Therefore, our results show associations between weather conditions and shark incidents rather than a direct causal relationship.
+Although our results suggest that certain weather patterns may be associated with shark incident frequency, other factors, such as seasonal differences in human activity and the amount of time people spend in the water, may also influence these patterns. Missing weather measurements, geographic uncertainty, and differences in historical reporting also limited our analysis. Therefore, our findings demonstrate associations rather than establish a direct causal relationship between weather conditions and shark attacks.
 
 ## Data Profile
 
@@ -279,62 +280,59 @@ The processing script was updated to ensure that NA, which represents the North 
 
 ### Analysis Methodology
 
-We conducted our analysis using the [regional monthly dataset](results/region_month_frequency.csv) and the [individual integrated shark attack dataset](results/shark_attacks_integrated.csv). The regional dataset connects the three original datasets using country, state or province, year, and month. We focused on 1945 through 2024 to maintain complete calendar years and avoid gaps in the more recent tropical cyclone data.
+We conducted our analysis using the [regional monthly dataset](results/region_month_frequency.csv) and the [individual integrated shark attack dataset](results/shark_attacks_integrated.csv). We focused on 1945 through 2024 to maintain complete calendar years and avoid gaps in the more recent tropical cyclone data.
 
-We used Python and pandas to calculate descriptive statistics, compare incident frequencies, and calculate Pearson correlation coefficients. We also used Matplotlib to visualize our results. The code used for these steps can be found in our [analysis script](scripts/analyze_weather.py) and [visualization script](scripts/visualize_weather.py).
-
-The regional incident counts include all eligible incident classifications rather than only provoked and unprovoked attacks. Temperature measurements represent monthly air temperatures from land-based weather stations rather than ocean temperatures. Missing temperature and wind speed measurements were excluded from their respective correlation calculations.
+We used Python and pandas to calculate descriptive statistics, compare incident frequencies, and calculate Pearson correlation coefficients. Matplotlib was used to visualize our results. Missing weather measurements were excluded from their respective calculations. Our [analysis script](scripts/analyze_weather.py) and [visualization script](scripts/visualize_weather.py) document these steps.
 
 ### Shark Attack Trends
 
-Our regional analysis included a total of 3,523 recorded shark incidents between 1945 and 2024. The United States had the highest number of recorded incidents with 2,115, followed by Australia with 932 and South Africa with 476.
+Our regional analysis included 3,523 recorded shark incidents between 1945 and 2024, of which 2,715 were unprovoked. The United States had the highest number of recorded incidents with 2,115, followed by Australia with 932 and South Africa with 476.
 
 ![Shark incidents by country](results/visualizations/country_counts.png)
 
-We also found differences in monthly incident patterns across the three countries. The United States recorded the most incidents in July, while Australia and South Africa recorded the most incidents in January. These patterns align with the summer months in their respective hemispheres, suggesting that seasonal weather conditions and increased human activity in the water may influence incident frequency.
+Monthly incident patterns also differed across countries. The United States recorded the most incidents in July, while Australia and South Africa recorded the most in January. These patterns align with the summer months in their respective hemispheres and may be related to warmer weather and increased human activity in the water.
 
 ![Monthly shark incident patterns](results/visualizations/monthly_counts.png)
 
 ### Relationship Between Temperature and Shark Attacks
 
-We calculated correlations between average monthly temperatures and shark incident frequency for each country. All three countries showed positive correlations, indicating that higher average temperatures were generally associated with more recorded shark incidents.
+Average monthly temperature had a positive but weak correlation with shark incident frequency in all three countries. The correlations were 0.108 in Australia, 0.112 in South Africa, and 0.188 in the United States.
 
-However, the correlations between temperature anomalies and incident frequency were much weaker, ranging from approximately 0.016 to 0.037. This suggests that regular seasonal temperature patterns may be more closely associated with incident frequency than unusually warm or cold temperatures.
+Temperature anomaly correlations were considerably weaker, ranging from 0.016 to 0.037. This suggests that regular seasonal temperature patterns may be more closely associated with incident frequency than deviations from typical temperatures.
 
 ![Temperature correlations](results/visualizations/temperature_correlations.png)
 
+![Incidents by temperature range](results/visualizations/temperature_ranges.png)
+
 ### Relationship Between Tropical Cyclones and Shark Attacks
 
-In both Australia and the United States, region-months with recorded tropical cyclone activity had higher average incident counts than those without recorded storms.
-
-In Australia, the average increased from approximately 0.13 to 0.19 incidents per region-month. In the United States, the average increased from approximately 0.06 to 0.32 incidents per region-month. The difference was considerably larger in the United States.
-
-South Africa was excluded from this visualization because there were too few region-months with recorded storm activity to make a meaningful comparison.
-
-Although these findings suggest a relationship between storm activity and incident frequency, storms and shark incidents may both occur more frequently during particular seasons or in certain geographic regions.
+In Australia, the average number of incidents per region-month increased from 0.134 without recorded storms to 0.193 with recorded storms. In the United States, the average increased from 0.065 to 0.319. South Africa was excluded from the comparison graph because only four region-months contained recorded storms.
 
 ![Storm activity and shark incidents](results/visualizations/storm_activity.png)
+
+Storm intensity, measured using maximum recorded wind speed, showed very little linear relationship with incident frequency. The correlations were -0.048 in Australia and 0.046 in the United States. South Africa did not have usable wind speed observations for this calculation.
+
+![Storm intensity correlations](results/visualizations/storm_intensity.png)
 
 ### Weather Patterns and Shark Attack Severity
 
 Approximately 13.0% of recorded incidents in Australia, 12.8% in South Africa, and 4.3% in the United States were classified as fatal. These percentages use all recorded incidents as the denominator.
 
-While the percentages differ across countries, these differences alone do not establish a relationship between weather conditions and attack severity. Other factors, such as the type of attack, shark species, location, and access to emergency medical care, could also influence the outcome.
-
 ![Fatal incident percentages](results/visualizations/fatality_percentage.png)
+
+Among the 2,882 provoked and unprovoked attacks with matched temperatures and known fatality outcomes, fatal attacks were associated with lower average temperatures across all three countries. However, these differences alone do not establish that temperature influences attack severity.
+
+The percentage of incidents classified as fatal during region-months with recorded storms increased from 12.4% to 17.6% in Australia but decreased from 4.8% to 2.3% in the United States. This shows that storm activity did not have a consistent relationship with incident severity.
 
 ### Interpretation of Results
 
-Overall, our analysis suggests that average temperature and tropical cyclone activity may be associated with shark incident frequency. However, these relationships do not establish that changes in weather directly cause an increase in shark attacks.
+Overall, our analysis identified weak positive relationships between average temperature and shark incident frequency, while storm activity showed differences across countries. However, temperature anomalies, storm intensity, and attack severity did not show strong or consistent relationships.
 
-Of the 4,734 individual incident records, 4,536 had geographic coordinates and 3,457 were successfully matched with temperature data. Additionally, 365 of the 3,399 records checked for nearby storms had a qualifying match.
-
-Although our integration process provided sufficient information to identify noticeable patterns, missing measurements, geographic uncertainty, limited storm coverage, and differences in human activity remain important limitations.
+Factors such as beach attendance, seasonal human activity, geographic differences, and historical reporting practices may also influence our results. Additionally, our temperature measurements represent land-based air temperatures rather than ocean temperatures. Therefore, our findings demonstrate associations rather than establish that weather directly causes changes in shark behavior.
 
 ![Integration coverage](results/visualizations/integration_coverage.png)
 
 Our complete [numerical results](results/analysis/) and [visualizations](results/visualizations/) are available in the repository.
-
 
 ## Future Work
 
