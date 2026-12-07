@@ -335,13 +335,19 @@ Finally, we learned that online data sources can change or disappear. The Global
 
 Future work could expand the geographic scope beyond the United States, Australia, and South Africa. Including additional countries would provide a broader understanding of how shark attacks and weather patterns are related across different regions.
 
-Another potential improvement would be to use more precise geographic matching methods that account for the distance between shark attack locations, weather stations, and tropical cyclone observations.
+Another potential improvement would be to use more precise geographic matching methods that account for the distance between shark attack locations, weather stations, and tropical cyclone observations. One option is to use the Wikidata identifiers already attached to both the shark attack and temperature data as a shared key. Both datasets now include the Wikidata QID of their nearest city, but these identifiers were used to describe locations rather than to join the datasets. Joining on the same city or administrative region identifier could make the integration more consistent and easier to check.
 
-Additional variables, such as ocean temperatures, beach attendance, and human activity, could also provide more context when interpreting shark attack trends.
+The temperature-to-city matching could also be improved. Wikidata labels relatively few places in South Africa and Australia as cities, so some stations, especially on remote islands, were matched to cities hundreds of kilometers away. Including towns, setting a maximum distance, or reviewing distant matches by hand would make the city labels more reliable. We also found at least one Wikidata entry with incorrect coordinates, which shows that the reference data should be checked as well.
 
-<!-- Expand this section to approximately 500-1000 words after final results are available. -->
+A major improvement would be to replace land-based air temperature with sea surface temperature. Our temperature data comes from land weather stations, which may not reflect conditions in the water where shark attacks occur. Ocean temperature datasets, such as NOAA's sea surface temperature records, would likely be more relevant to shark behavior.
 
+For the tropical cyclone data, future work should use the full IBTrACS archive instead of only over-land track points. Because our file only includes positions over land, storms offshore near popular beaches were not included, which may explain why so few attacks were matched to a nearby storm. Using the full track data would give a more complete picture of storm activity near the coast.
 
+Additional variables, such as ocean temperatures, beach attendance, and human activity, could also provide more context when interpreting shark attack trends. Shark attack counts depend heavily on how many people are in the water. Adjusting attack counts for population, tourism, or beach visits would allow us to compare rates instead of raw counts, which would make comparisons across regions and years more meaningful.
+
+Our analysis could also use methods designed for rare events. Most region-months have no shark attacks, so statistical models built for count data with many zeros, such as Poisson or negative binomial regression, may be more appropriate than simple correlations. We could also test whether weather affects shark activity after a delay, for example by comparing attacks with temperatures or storms from the previous month.
+
+Finally, the workflow could include automated data quality checks. Checks for impossible temperature readings, missing coordinates, duplicate records, and low match rates could run each time the data is updated. This would make it easier to catch problems early and keep the results reliable as new data becomes available.
 
 ## Challenges
 
