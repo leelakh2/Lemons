@@ -1,0 +1,14 @@
+# Wikidata query: cities in the United States with coordinates
+# Endpoint: https://query.wikidata.org (or https://qlever.dev/wikidata)
+# Retrieved: November 15, 2026 -> saved as data/cities_us.csv
+# Q1093829 = "city of the United States"
+
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?city ?cityLabel ?coord WHERE {
+  ?city wdt:P31 wd:Q1093829 ;
+        wdt:P625 ?coord ;
+        rdfs:label ?cityLabel .
+  FILTER(LANG(?cityLabel) = "en")
+}
