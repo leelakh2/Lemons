@@ -163,7 +163,7 @@ The columns include the unique storm identification, storm season, date and time
 | USA_WIND | Number (knots) | Wind speed; often blank |
 | USA_SSHS | Integer code | Saffir-Simpson intensity code |
 | SSHS_LABEL | Text | Label for that code |
-| DIST2LAND | Number (km) | Distance to land; 0 in every row of this file |
+| DIST2LAND | Number (km) | Distance to land |
 
 ### Data Integration
 
